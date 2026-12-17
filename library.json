@@ -1,0 +1,24 @@
+{
+  "name": "CounterTimer",
+  "version": "2.0.0",
+  "description": "Portable stopwatch, countdown and lap timer with events. 64-bit time base, no heap allocation, polled mode on any Arduino core, esp_timer driven dispatch and optional PCNT pulse counter on ESP32.",
+  "keywords": "timer, stopwatch, countdown, lap, counter, esp32, pcnt, events",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Nourbakhsh-Rad/CounterTimer.git"
+  },
+  "authors": [
+    {
+      "name": "Sh. Nourbakhsh Rad",
+      "email": "Sh.nourbakhsh@gmail.com",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "*",
+  "headers": "CounterTimer.h",
+  "examples": [
+    "examples/*/*.ino"
+  ]
+}

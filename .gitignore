@@ -1,0 +1,14 @@
+# Build output
+build/
+*.o
+*.elf
+*.bin
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# PlatformIO
+.pio/

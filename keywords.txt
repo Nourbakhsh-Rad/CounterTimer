@@ -1,0 +1,93 @@
+#######################################
+# Syntax coloring map for CounterTimer
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+CounterTimer	KEYWORD1
+CounterTimerBackend	KEYWORD1
+CounterTimerEsp32Backend	KEYWORD1
+CounterTimerPcnt	KEYWORD1
+CounterTimerParts	KEYWORD1
+CounterTimerLap	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+setBackend	KEYWORD2
+setMode	KEYWORD2
+setPrecision	KEYWORD2
+setTargetMs	KEYWORD2
+setTarget	KEYWORD2
+start	KEYWORD2
+pause	KEYWORD2
+resume	KEYWORD2
+stop	KEYWORD2
+reset	KEYWORD2
+lap	KEYWORD2
+update	KEYWORD2
+atElapsed	KEYWORD2
+atRemaining	KEYWORD2
+every	KEYWORD2
+removeEvent	KEYWORD2
+clearEvents	KEYWORD2
+onTick	KEYWORD2
+clearTick	KEYWORD2
+onFinish	KEYWORD2
+clearFinish	KEYWORD2
+state	KEYWORD2
+mode	KEYWORD2
+precision	KEYWORD2
+isRunning	KEYWORD2
+isPaused	KEYWORD2
+isStopped	KEYWORD2
+hasFinished	KEYWORD2
+targetMs	KEYWORD2
+elapsedUs	KEYWORD2
+elapsedMs	KEYWORD2
+remainingMs	KEYWORD2
+timeParts	KEYWORD2
+formatTime	KEYWORD2
+formatSeconds	KEYWORD2
+formatLap	KEYWORD2
+formatDuration	KEYWORD2
+timeString	KEYWORD2
+secondsString	KEYWORD2
+lapString	KEYWORD2
+lapCount	KEYWORD2
+lapsRecorded	KEYWORD2
+getLap	KEYWORD2
+getLastLap	KEYWORD2
+clearLaps	KEYWORD2
+version	KEYWORD2
+setFormat	KEYWORD2
+format	KEYWORD2
+formatPattern	KEYWORD2
+nowUs	KEYWORD2
+arm	KEYWORD2
+disarm	KEYWORD2
+attached	KEYWORD2
+begin	KEYWORD2
+end	KEYWORD2
+isStarted	KEYWORD2
+count	KEYWORD2
+clear	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+CountUp	LITERAL1
+CountDown	LITERAL1
+Stopped	LITERAL1
+Running	LITERAL1
+Paused	LITERAL1
+Seconds	LITERAL1
+Tenths	LITERAL1
+Hundredths	LITERAL1
+Milliseconds	LITERAL1
+InvalidEvent	LITERAL1
+CT_MAX_EVENTS	LITERAL1
+CT_MAX_LAPS	LITERAL1
+COUNTERTIMER_VERSION	LITERAL1
+COUNTERTIMER_HAS_PCNT	LITERAL1
