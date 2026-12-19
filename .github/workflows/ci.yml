@@ -69,6 +69,8 @@ jobs:
             - source-path: ./
             - name: Adafruit GFX Library
             - name: Adafruit SSD1306
+            - name: Adafruit ILI9341
+            - source-url: https://github.com/Nourbakhsh-Rad/ZamanKit.git
             - name: Adafruit NeoPixel
             - source-url: https://github.com/Nourbakhsh-Rad/LEDSignal.git
             - source-url: https://github.com/Nourbakhsh-Rad/SmartKey.git
@@ -84,3 +86,4 @@ jobs:
             - examples/DebateTimer-DualDisplayMode
             - examples/SurgicalTripleTimer
             - examples/SurgicalTripleTimer_WebPanel
+            - examples/SurgicalTripleTimer_Advanced

@@ -23,6 +23,7 @@ setTarget	KEYWORD2
 start	KEYWORD2
 pause	KEYWORD2
 resume	KEYWORD2
+restore	KEYWORD2
 stop	KEYWORD2
 reset	KEYWORD2
 lap	KEYWORD2

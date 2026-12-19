@@ -111,6 +111,12 @@ public:
     void reset();    // back to the initial value, clears laps, keeps callbacks
     bool lap();      // record a lap (Running or Paused)
 
+    // Put a Stopped timer into `state` with `elapsedUs` already on the clock,
+    // for example after a restart. Running continues from that value, events
+    // that are already behind it do not fire, laps are cleared. Fails unless
+    // the timer is Stopped.
+    bool restore(State state, uint64_t elapsedUs);
+
     // Must be called regularly in polled mode; backends with a dispatcher
     // task call it for you. Runs all callbacks that became due and returns
     // how many were executed. Safe to call at any time.

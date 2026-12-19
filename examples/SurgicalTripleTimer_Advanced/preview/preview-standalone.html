@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Preview: Surgical Triple Timer</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAByUlEQVR4nO1bW47DMAj0VnuAHnGP1iP2BtuvSJVbOzxmACnMbxsYxtjGDhmj0WhcGT+Rzp5/41/63/sjhhvViSbgM7AEoRhFBj4DLQTUGDPwGSghIEYiA5/hFeLmJZAZPMK/S4Ds4A94eJjSp0rg36CdEmoBvMFLCEb4OKASwErMs1Cxff5ajKNJSGywpp2YYJUyFs1DtAtUCV5rX8IbtiBFHV7egeDmLoTOHDCB8LsVoPJ+r8EuDncGZI0+yv9SAMnoZwd/wFNcUeuAFXbiRov61Rlr9NnbqYU3ZBeQQLugRi3AJgG0o2MNRvucJWvoGeAdSXYmfAiAdIiyxeSkzoAqW98KWn60KYBOXdZUCNsFqqIFyCaQjRYgm0A2WgCWYXS9wKo/1AJUvyXS8vsQAKk0yhaTE30N8JJnl94mASKOqZbnLNMzbBfQBpPeJMW8FGXcCVr5plyKVjpSL6dAxHt8FDzZ2j1Cux8rpaoH9JejWVmA8Csa4Ur9AWNg+YgyAN2U4AF6MKiVFjIbWL6pdcBBOqNLTIruE7Q4yN77d6B3ir6jkhDWaeaqA6oUSh4el+8R6i9GEEZmXPaboRmX/WpshWpnikajMV5XntMX+QWvcgAAAABJRU5ErkJggg==">
+<style>
+/* SHN_WebPanel theme. All colors live in the two variable blocks below.
+   Orange is the single accent; green, red, amber and blue are reserved for status. */
+:root {
+  --bg: #dae7f2; --s: #daeaf7; --s2: #e4edf6; --b: #bccddd; --t: #1b2b3c; --m: #4f647b;
+  --p: #cf5200;           /* accent used for text/buttons (AA contrast on white) */
+  --pb: #f06000;          /* bright brand orange — fills, bars, rings */
+  --ps: #fff1e7;          /* orange tint */
+  --ok: #138a4b; --danger: #c62828; --warn: #b7791f; --info: #2b6cd9;
+  /* frame: header / sidebar / footer / login top / About hero */
+  --chrome: #cfe3f3; --chrome2: #bdd7ec; --chrome-t: #17324d; --chrome-m: #3f5d7a; --chrome-b: #a6c5de;
+  --nav-ic: #b84800; --nav-danger: #b71c1c; --pill-bg: #ffffff99; --glow: #7fb6e640;
+  --head: 70px; --foot: 36px; --side: 250px;
+}
+[data-theme=dark] {
+  --bg: #121922; --s: #1b2531; --s2: #222d3a; --b: #344253; --t: #e6ebf2; --m: #9aa8ba;
+  --p: #ff8a3d; --pb: #f06000; --ps: #3a2515;
+  --ok: #3bc47a; --danger: #ff6b6b; --warn: #e0a84b; --info: #6ea2ff;
+  --chrome: #223044; --chrome2: #2d3d53; --chrome-t: #e8eef6; --chrome-m: #9db0c6; --chrome-b: #3a4c63;
+  --nav-ic: #ffa566; --nav-danger: #ff8a8a; --pill-bg: #16834b2e; --glow: #f0600022;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--t); font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.hidden { display: none !important; }
+.app { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--head) 1fr var(--foot); }
+
+/* ---------- Boot splash + sign-in ---------- */
+/* Nothing is shown until GET /api/auth/status has answered, so the sign-in
+   screen can never flash on a device that has password protection off. */
+#boot { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; background: var(--bg); }
+#boot img { width: 56px; height: 56px; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .35; transform: scale(.94); } }
+
+#login-screen { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: radial-gradient(1200px 500px at 50% -10%, var(--glow), transparent 70%), var(--bg); }
+.loginCard { width: 340px; max-width: 100%; border: 1px solid var(--b); border-radius: 14px; overflow: hidden; background: var(--s); box-shadow: 0 10px 40px #0003; }
+.loginTop { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 20px 20px; background: var(--chrome); border-bottom: 3px solid var(--pb); }
+.loginTop .logoImg { height: 44px; width: auto; }
+.loginTop .prod { text-align: center; color: var(--chrome-t); }
+.loginTop .prod b { display: block; font-size: 14px; letter-spacing: .04em; }
+.loginTop .prod small { display: block; color: var(--chrome-m); font-size: 11px; margin-top: 3px; }
+.loginBody { padding: 20px; }
+.loginBody h3 { margin: 0 0 14px; }
+
+/* ---------- Header ---------- */
+.header { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; background: var(--chrome); border-bottom: 3px solid var(--pb); color: var(--chrome-t); z-index: 10; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.markBadge { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }
+.markBadge img { width: 40px; height: 40px; display: block; }
+.brand b { display: block; font-size: 13px; letter-spacing: .06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand small { display: block; color: var(--chrome-m); font-size: 11px; margin-top: 2px; }
+.headRight { flex: none; display: flex; align-items: center; gap: 10px; }
+.status { white-space: nowrap; color: var(--ok); background: var(--pill-bg); padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; border: 1px solid #16834b55; }
+.icon { width: 38px; height: 38px; border: 1px solid var(--chrome-b); border-radius: 8px; background: var(--chrome2); color: var(--chrome-t); }
+.icon:hover { border-color: var(--pb); }
+.mobile { display: none; }
+
+/* ---------- Sidebar ---------- */
+.work { min-height: 0; display: grid; grid-template-columns: var(--side) 1fr; }
+.work aside { min-height: 0; display: flex; flex-direction: column; background: var(--chrome); border-right: 1px solid var(--chrome-b); padding: 12px 10px; overflow: auto; color: var(--chrome-t); }
+.nav { width: 100%; min-height: 41px; padding: 9px 11px; margin: 1px 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--chrome-t); text-align: left; display: flex; align-items: center; }
+.nav:hover { background: var(--chrome2); }
+.nav.active { background: var(--pb); color: #fff; font-weight: 700; box-shadow: 0 2px 10px #f0600055; }
+.nav.danger { color: var(--nav-danger); }
+.nav.danger:hover { background: #ff6b6b22; }
+.nav-ic { display: inline-block; width: 1.7em; color: var(--nav-ic); flex: none; }
+.nav.active .nav-ic { color: #fff; }
+.nav-group { display: block; color: var(--chrome-m); font-size: 10px; font-weight: 800; padding: 14px 10px 5px; letter-spacing: .1em; }
+.nav-group:first-child { padding-top: 4px; }
+aside hr { border: 0; border-top: 1px solid var(--chrome-b); margin: 12px 5px; }
+aside > small { display: block; color: var(--chrome-m); font-size: 10px; font-weight: 800; padding: 6px 10px; letter-spacing: .1em; }
+.sideLogo { margin-top: auto; padding: 16px 10px 4px; text-align: center; }
+.sideLogo img { width: 120px; max-width: 80%; box-sizing: border-box; }
+
+/* ---------- Content ---------- */
+main { min-width: 0; min-height: 0; padding: 18px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; }
+#content { flex: 1; min-height: 0; overflow: auto; padding: 24px 26px; border: 1px solid var(--b); border-radius: 12px; background: var(--s); box-shadow: 0 2px 12px #0000000d; }
+#pageBody { max-width: 1180px; }
+h1 { font-size: 22px; margin: 0; display: flex; align-items: center; gap: 10px; }
+h1::before { content: ""; width: 5px; height: 1.05em; border-radius: 3px; background: var(--pb); }
+p.desc { color: var(--m); margin: 6px 0 20px; line-height: 1.5; }
+.tabs { display: flex; gap: 4px; overflow: auto; border-bottom: 1px solid var(--b); margin-bottom: 20px; }
+.tab { padding: 9px 16px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--m); white-space: nowrap; border-radius: 6px 6px 0 0; }
+.tab:hover { color: var(--t); background: var(--s2); }
+.tab.active { color: var(--p); border-bottom-color: var(--pb); font-weight: 700; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.card { padding: 15px 16px; border: 1px solid var(--b); border-left: 4px solid var(--info); border-radius: 10px; background: var(--s2); }
+.card.ok { border-left-color: var(--ok); } .card.off { border-left-color: var(--b); } .card.warn { border-left-color: var(--warn); }
+.muted { color: var(--m); font-size: 11px; }
+.metric { margin-top: 5px; font-size: 18px; font-weight: 800; }
+.forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: start; }
+.form { padding: 18px; border: 1px solid var(--b); border-radius: 10px; background: var(--s2); }
+.form h3 { margin: 0; }
+.formHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.formHead h3, .form > h3 { display: flex; align-items: center; gap: 8px; }
+.formHead h3::before, .form > h3::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--pb); flex: none; }
+.form > h3 { margin-bottom: 12px; }
+
+/* ---------- Fields ----------
+   A field is three rows: label / control / message (hint + error). Inside a
+   .fgrid every field uses a SUBGRID, so labels, inputs and messages line up
+   across the whole visual row even when one label wraps onto two lines. */
+.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); column-gap: 18px; row-gap: 0; align-items: start; }
+.field { display: grid; row-gap: 6px; margin-bottom: 4px; align-content: start; }
+.fgrid > .field { grid-row: span 3; grid-template-rows: subgrid; row-gap: 6px; margin: 0; }
+.field > label { font-weight: 650; line-height: 1.3; align-self: end; }
+.field .ctl { position: relative; min-width: 0; }
+.field .msg { min-height: 22px; padding-bottom: 8px; }
+.fhint { color: var(--m); font-size: 11px; line-height: 1.4; }
+.fieldError { color: var(--danger); font-size: 11px; line-height: 1.4; }
+.fieldError:empty { display: none; }
+.fgrid > .field.tog { display: flex; align-items: center; grid-row: span 3; padding: 4px 0 8px; }
+.fgrid > .field.tog .switchRow { width: 100%; }
+@supports not (grid-template-rows: subgrid) {
+  .fgrid > .field { display: flex; flex-direction: column; grid-row: auto; margin-bottom: 4px; }
+  .field > label { min-height: 2.6em; display: flex; align-items: flex-end; }
+}
+input, select { width: 100%; min-height: 40px; padding: 8px 11px; border: 1px solid var(--b); border-radius: 7px; background: var(--s); color: var(--t); }
+input:hover, select:hover { border-color: var(--chrome-m); }
+input:focus, select:focus { outline: none; border-color: var(--pb); box-shadow: 0 0 0 3px #f0600033; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+input[readonly].live { background: var(--s2); color: var(--m); }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.unit input { padding-right: 46px; }
+.unit .u { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--m); font-size: 12px; pointer-events: none; }
+.pw input { padding-right: 40px; }
+.pw button { position: absolute; right: 3px; top: 3px; width: 34px; height: 34px; border: 0; background: transparent; color: var(--m); border-radius: 6px; }
+.pw button:hover { background: var(--s2); }
+
+.buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn { min-height: 40px; padding: 8px 16px; border: 1px solid var(--b); border-radius: 8px; background: var(--s); color: var(--t); font-weight: 600; }
+.btn:hover { border-color: var(--chrome-m); }
+.btn.primary { background: var(--p); border-color: var(--p); color: #fff; }
+[data-theme=dark] .btn.primary { color: #1a0f05; }
+.btn.primary:hover { filter: brightness(1.08); border-color: var(--p); }
+.btn.danger { color: var(--danger); border-color: var(--danger); }
+.btn:disabled { opacity: .6; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--pb); outline-offset: 2px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--b); }
+th { color: var(--m); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+td.k { color: var(--m); width: 42%; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; }
+
+.badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; background: var(--s); color: var(--m); border: 1px solid var(--b); white-space: nowrap; }
+.badge.ok { color: var(--ok); border-color: var(--ok); }
+.badge.warn { color: var(--warn); border-color: var(--warn); }
+.badge.off { color: var(--m); }
+.badge.info { color: var(--info); border-color: var(--info); }
+
+.callout { padding: 12px 15px; border: 1px solid var(--b); border-left: 4px solid var(--pb); border-radius: 9px; background: var(--ps); margin-bottom: 16px; color: var(--t); line-height: 1.5; }
+.banner { padding: 10px 14px; border: 1px solid var(--warn); border-left-width: 4px; border-radius: 9px; background: var(--s); color: var(--t); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.note { color: var(--m); font-size: 12px; line-height: 1.55; margin: 12px 0 0; }
+.saveNote { font-size: 12px; min-height: 16px; margin-top: 8px; color: var(--m); }
+.saveNote.ok { color: var(--ok); } .saveNote.err { color: var(--danger); }
+
+.switchRow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.switchRow .tt { font-weight: 650; } .switchRow .ts { color: var(--m); font-size: 12px; margin-top: 2px; line-height: 1.4; }
+.switch { position: relative; width: 44px; height: 25px; flex: none; }
+.switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; min-height: 0; z-index: 1; }
+.switch .slider { position: absolute; inset: 0; border-radius: 99px; background: var(--b); transition: .15s; }
+.switch .slider::before { content: ""; position: absolute; width: 19px; height: 19px; left: 3px; top: 3px; border-radius: 50%; background: #fff; transition: .15s; box-shadow: 0 1px 3px #0004; }
+.switch input:checked + .slider { background: var(--pb); }
+.switch input:checked + .slider::before { transform: translateX(19px); }
+.switch input:focus-visible + .slider { outline: 2px solid var(--pb); outline-offset: 2px; }
+
+.scanRow { display: flex; gap: 8px; }
+.scanRow input { flex: 1; }
+.scanList { margin-top: 6px; border: 1px solid var(--b); border-radius: 8px; background: var(--s); max-height: 190px; overflow: auto; }
+.scanList button { display: flex; justify-content: space-between; width: 100%; padding: 9px 11px; border: 0; border-bottom: 1px solid var(--b); background: transparent; color: var(--t); text-align: left; }
+.scanList button:last-child { border-bottom: 0; }
+.scanList button:hover { background: var(--ps); }
+.progress { height: 7px; border-radius: 99px; background: var(--b); overflow: hidden; margin-top: 12px; }
+.progress > div { height: 100%; width: 0; background: var(--pb); transition: width .2s; }
+
+.aboutHero { display: flex; align-items: center; gap: 18px; padding: 20px 22px; margin-bottom: 16px; border-radius: 12px; background: var(--chrome); border-bottom: 3px solid var(--pb); color: var(--chrome-t); flex-wrap: wrap; }
+.aboutHero .logoImg { height: 46px; width: auto; }
+.aboutHero b { display: block; font-size: 15px; letter-spacing: .04em; }
+.aboutHero small { color: var(--chrome-m); }
+
+/* QR code: always dark on white (scanners need contrast), in both themes */
+.qrBox { display: flex; justify-content: center; }
+.qrBox svg { box-sizing: content-box; max-width: 100%; height: auto; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid var(--b); }
+.qrUrl { text-align: center; margin: 12px 0 0; word-break: break-all; }
+
+/* ---------- Footer, toast, modal ---------- */
+footer { display: flex; align-items: center; overflow: hidden; background: var(--chrome); border-top: 1px solid var(--chrome-b); }
+.ticker { white-space: nowrap; animation: ticker 30s linear infinite; color: var(--chrome-m); font-size: 11px; padding-left: 100%; }
+@keyframes ticker { to { transform: translateX(-100%); } }
+#toast { position: fixed; right: 18px; bottom: 50px; z-index: 100; max-width: min(420px, calc(100vw - 36px)); padding: 11px 14px; border: 1px solid var(--b); border-left: 4px solid var(--ok); border-radius: 8px; background: var(--s); box-shadow: 0 4px 18px #0003; opacity: 0; pointer-events: none; transition: .2s; }
+#toast.show { opacity: 1; }
+#toast.error { border-left-color: var(--danger); }
+#overlay { display: none; }
+.modalBack { position: fixed; inset: 0; z-index: 200; background: #0009; display: grid; place-items: center; padding: 18px; }
+.modal { width: min(440px, 100%); padding: 22px; border: 1px solid var(--b); border-radius: 12px; background: var(--s); }
+.modal h2 { margin: 0; }
+.modal p { color: var(--m); line-height: 1.5; }
+.modalActions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+@media (max-width: 760px) {
+  :root { --head: 62px; --foot: 34px; }
+  .mobile { display: block; }
+  .brand small { display: none; }
+  .brand { flex: 1; gap: 8px; }
+  .brand > div:last-child { min-width: 0; }
+  .brand b { font-size: 12px; line-height: 1.3; white-space: normal; }
+  .headRight { gap: 6px; }
+  .markBadge { width: 38px; height: 38px; } .markBadge img { width: 34px; height: 34px; }
+  .header { padding: 0 10px; gap: 8px; }
+  .work { display: flex; flex-direction: column; min-height: 0; }
+  main { flex: 1; min-height: 0; padding: 9px; }
+  .work aside { position: fixed; z-index: 50; top: var(--head); bottom: var(--foot); left: 0; width: min(285px, 85vw); transform: translateX(-105%); transition: .18s; box-shadow: 8px 0 25px #0005; }
+  .work aside.open { transform: none; }
+  #overlay.visible { display: block; position: fixed; z-index: 40; inset: var(--head) 0 var(--foot); background: #0007; }
+  #content { padding: 16px; }
+  .forms { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .ticker { animation: none; padding-left: 10px; } #boot img { animation: none; } }
+
+/* ---------- others ---------- */
+.txt1 { padding-left:10px; font-size:18px; font-weight:normal; font-variant:small-caps; color:var(--t); text-shadow:2px 3px 4px var(--chrome-m); }
+.txt2 { padding-left:10px; font-size:16px; font-weight:bold;   font-variant:small-caps; color:var(--t); text-shadow:0px 0px 0px var(--chrome-m); }
+.txt3 { padding-left:10px; font-size:15px; font-weight:normal; font-variant:small-caps; color:var(--t); text-shadow:2px 3px 4px var(--chrome-m); }
+.txt4 { padding-left:10px; font-size:14px; font-weight:bold;   font-variant:small-caps; color:var(--t); text-shadow:0px 0px 0px var(--chrome-m); }
+.txt5 { padding-left:10px; font-size:12px; font-weight:normal; font-variant:small-caps; color:var(--t); text-shadow:2px 3px 3px var(--chrome-m); }
+.txt6 { padding-left:10px; font-size:11px; font-weight:bold;   font-variant:small-caps; color:var(--t); text-shadow:0px 0px 0px var(--chrome-m); }
+
+</style>
+<script>
+  /* Apply the saved theme before first paint (no light/dark flash). */
+  (function () {
+    var t = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+
+<!-- Shown until GET /api/auth/status answers: neither the sign-in screen nor the
+     app is visible before that, so a device with password protection off never
+     flashes the login form. -->
+<div id="boot"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAByUlEQVR4nO1bW47DMAj0VnuAHnGP1iP2BtuvSJVbOzxmACnMbxsYxtjGDhmj0WhcGT+Rzp5/41/63/sjhhvViSbgM7AEoRhFBj4DLQTUGDPwGSghIEYiA5/hFeLmJZAZPMK/S4Ds4A94eJjSp0rg36CdEmoBvMFLCEb4OKASwErMs1Cxff5ajKNJSGywpp2YYJUyFs1DtAtUCV5rX8IbtiBFHV7egeDmLoTOHDCB8LsVoPJ+r8EuDncGZI0+yv9SAMnoZwd/wFNcUeuAFXbiRov61Rlr9NnbqYU3ZBeQQLugRi3AJgG0o2MNRvucJWvoGeAdSXYmfAiAdIiyxeSkzoAqW98KWn60KYBOXdZUCNsFqqIFyCaQjRYgm0A2WgCWYXS9wKo/1AJUvyXS8vsQAKk0yhaTE30N8JJnl94mASKOqZbnLNMzbBfQBpPeJMW8FGXcCVr5plyKVjpSL6dAxHt8FDzZ2j1Cux8rpaoH9JejWVmA8Csa4Ur9AWNg+YgyAN2U4AF6MKiVFjIbWL6pdcBBOqNLTIruE7Q4yN77d6B3ir6jkhDWaeaqA6oUSh4el+8R6i9GEEZmXPaboRmX/WpshWpnikajMV5XntMX+QWvcgAAAABJRU5ErkJggg==" alt="Loading..."></div>
+
+<!-- Sign-in screen. Product name is filled from the public GET /api/device. -->
+<div id="login-screen" class="hidden">
+  <div class="loginCard">
+    <div class="loginTop">
+      <a data-site target="_blank"><img class="logoImg" src="data:image/png;base64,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" data-logo alt=""></a>
+      <div class="prod"><b data-dev="nameUpper">—</b><small data-dev="desc"></small></div>
+    </div>
+    <div class="loginBody">
+      <h3>Sign in</h3>
+      <div class="field"><label for="login-user">Username</label><div class="ctl"><input id="login-user" type="text" autocomplete="username"></div></div>
+      <div class="field"><label for="login-pass">Password</label><div class="ctl"><input id="login-pass" type="password" autocomplete="current-password"></div></div>
+      <div class="fieldError" id="login-err" role="alert"></div>
+      <div class="buttons"><button class="btn primary" id="login-btn" style="width:100%">Sign in</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="app hidden" id="appRoot">
+
+  <header class="header">
+    <button id="menu" class="icon mobile" aria-label="Open navigation menu">☰</button>
+    <div class="brand">
+      <div class="markBadge"><a data-site target="_blank"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAByUlEQVR4nO1bW47DMAj0VnuAHnGP1iP2BtuvSJVbOzxmACnMbxsYxtjGDhmj0WhcGT+Rzp5/41/63/sjhhvViSbgM7AEoRhFBj4DLQTUGDPwGSghIEYiA5/hFeLmJZAZPMK/S4Ds4A94eJjSp0rg36CdEmoBvMFLCEb4OKASwErMs1Cxff5ajKNJSGywpp2YYJUyFs1DtAtUCV5rX8IbtiBFHV7egeDmLoTOHDCB8LsVoPJ+r8EuDncGZI0+yv9SAMnoZwd/wFNcUeuAFXbiRov61Rlr9NnbqYU3ZBeQQLugRi3AJgG0o2MNRvucJWvoGeAdSXYmfAiAdIiyxeSkzoAqW98KWn60KYBOXdZUCNsFqqIFyCaQjRYgm0A2WgCWYXS9wKo/1AJUvyXS8vsQAKk0yhaTE30N8JJnl94mASKOqZbnLNMzbBfQBpPeJMW8FGXcCVr5plyKVjpSL6dAxHt8FDzZ2j1Cux8rpaoH9JejWVmA8Csa4Ur9AWNg+YgyAN2U4AF6MKiVFjIbWL6pdcBBOqNLTIruE7Q4yN77d6B3ir6jkhDWaeaqA6oUSh4el+8R6i9GEEZmXPaboRmX/WpshWpnikajMV5XntMX+QWvcgAAAABJRU5ErkJggg==" alt=""></a></div>
+      <div><b data-dev="nameUpper">—</b><small data-dev="desc"></small></div>
+    </div>
+    <div class="headRight">
+      <span class="status" id="statusPill" role="status">● <span id="statusText">Connecting</span></span>
+      <button id="theme" class="icon" aria-label="Toggle light/dark theme">☾</button>
+    </div>
+  </header>
+
+  <div class="work">
+    <aside id="side">
+      <div id="nav"></div>
+      <hr>
+      <small>SYSTEM ACTIONS</small>
+      <button class="nav action" data-action="restart"><span class="nav-ic">↻</span>Reboot</button>
+      <button class="nav danger action" data-action="factory"><span class="nav-ic">⟳</span>Factory Reset</button>
+      <button class="nav action" data-action="logout" id="logoutBtn"><span class="nav-ic">⇥</span>Logout</button>
+      <div class="sideLogo"><a data-site target="_blank"><img src="data:image/png;base64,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" data-logo alt=""></a></div>
+    </aside>
+    <main>
+      <div id="banner" class="banner hidden" role="status"></div>
+      <section id="content"></section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="ticker" id="tickerText">Connecting to device…</div>
+  </footer>
+
+</div>
+<div id="overlay"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal"></div>
+<script>
+/* Sample data for the offline preview. Never uploaded to the ESP32.
+   Edit it to try other names, states and values. */
+(function () {
+  const names = ['Surgery', 'Ischemia', 'Anesthesia'];
+  const alerts = [60, 10, 30];
+  const timers = [{ state: 'run', base: 754000, at: Date.now() }, { state: 'pause', base: 95000, at: 0 }, { state: 'idle', base: 0, at: 0 }];
+  const events = [['up 0:12:40', 'B PAUSE 00:01:35 (keypad)'], ['up 0:00:04', 'System ready']];
+  const look = { jalali: 0, tz: '<+0330>-3:30', ntp: { enabled: true, server1: 'pool.ntp.org', server2: 'time.nist.gov', minutes: 60 }, title: ['#00E5FF', '#FFD600', '#FF80AB'], value: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], date: '#B0BEC5', time: '#69F0AE' };
+  let offset = 0;   // ms added to the browser clock by "Set clock"
+  let source = 'RTC';
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const ms = (t) => t.base + (t.state === 'run' ? Date.now() - t.at : 0);
+  const hms = (v) => { const s = Math.floor(v / 1000); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
+
+  function clock() {
+    const d = new Date(Date.now() + offset);
+    const p = new Intl.DateTimeFormat(look.jalali ? 'en-US-u-ca-persian' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+    const get = (type) => p.find((x) => x.type === type).value;
+    return { date: get('year') + '/' + get('month') + '/' + get('day'), time: pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()), source, rtc: true, ntpAgo: 1260 };
+  }
+
+  function command(i, cmd) {
+    const t = timers[i];
+    const active = t.state === 'run' || t.state === 'pause';
+    if (cmd === 'start' && !active) Object.assign(t, { state: 'run', base: 0, at: Date.now() });
+    else if (cmd === 'pause' && t.state === 'run') Object.assign(t, { base: ms(t), state: 'pause' });
+    else if (cmd === 'resume' && t.state === 'pause') Object.assign(t, { state: 'run', at: Date.now() });
+    else if (cmd === 'stop' && active) Object.assign(t, { base: ms(t), state: 'stop' });
+    else if (cmd === 'reset') Object.assign(t, { base: 0, state: 'idle' });
+    else return;
+    events.unshift([clock().time, 'ABC'[i] + ' ' + cmd.toUpperCase() + ' ' + hms(ms(t)) + ' (web)']);
+  }
+
+  const config = {
+    network: { ethDhcp: true, wifiSsid: 'Office-WiFi', wifiDhcp: true },
+    security: { webUiPasswordEnabled: false, webUiUsername: 'admin', webUiTlsEnabled: false },
+    system: { logLevel: 3 },
+    device: { name: 'surgical-timer', apMinutes: 3 },
+    ui: { sound: true, remote: true, brightness: 80, alertLedSec: 5, stopHoldMs: 500, resetHoldMs: 1500 },
+  };
+  names.forEach((name, i) => { config['timer' + 'ABC'[i]] = { name, alertMin: alerts[i], beeps: i + 1 }; });
+
+  window.MOCK = {
+    auth: false,
+    device: { deviceId: 'STT', deviceName: 'Surgical Triple Timer', deviceDesc: 'Offline preview', about: 'Offline preview.', fwVersion: '1.0.0', hwVersion: '1.0',
+      webVersion: '1.0.0', devVersion: '1.0', hasEthernet: false, minPassword: 6, secrets: ['network.wifiPass', 'device.apPassword'] },
+    config,
+    get status() {
+      const list = timers.map((t, i) => ({ label: 'ABC'[i], name: config['timer' + 'ABC'[i]].name, state: t.state, ms: ms(t), text: hms(ms(t)), alertMin: config['timer' + 'ABC'[i]].alertMin }));
+      return { hostname: 'surgical-timer', macAddress: 'AA:BB:CC:11:22:33', wifiLinked: true, wifiRssi: -55,
+        wifi: { ip: '192.168.1.20', mask: '255.255.255.0', gateway: '192.168.1.1', dns: '192.168.1.1' },
+        uptimeSec: 760, freeHeap: 150000, resetReason: 'Power on', otaAvailable: false,
+        cards: list.map((t) => ({ label: t.label + ' - ' + t.name, value: t.text, sub: t.state, kind: t.state === 'run' ? 'ok' : t.state === 'pause' ? 'warn' : 'off' })),
+        info: [['Remote control', config.ui.remote ? 'Allowed' : 'Disabled'], ['Access point', 'On, off in 2:41']],
+        surgical: { remote: config.ui.remote, sound: config.ui.sound, health: 'ok', healthText: 'All systems normal', timers: list, events, clock: clock(), look } };
+    },
+    scan: [{ ssid: 'Office-WiFi', rssi: -52, secure: true }],
+    onAction(name, d) {
+      if (name === 'timer') (d.id < 0 ? [0, 1, 2] : [d.id]).forEach((i) => command(i, d.id < 0 && d.cmd === 'pause' && !timers.some((t) => t.state === 'run') ? 'resume' : d.cmd));
+      if (name === 'clear_log') events.length = 0;
+      if (name === 'look') Object.assign(look, d);
+      if (name === 'clock' && d.syncNow) return;
+      if (name === 'clock') { offset = (d.epoch ? d.epoch * 1000 : new Date(d.y, d.mo - 1, d.d, d.h, d.mi).getTime()) - Date.now(); source = 'Web'; }
+    },
+  };
+})();
+
+</script>
+<script>
+/* Offline preview: fake device API and a toolbar. Never uploaded to the ESP32. */
+(function () {
+  'use strict';
+  const M = window.MOCK;
+  const realFetch = window.fetch.bind(window);
+  const reply = (data) => Promise.resolve(new Response(JSON.stringify({ ok: true, data }), { headers: { 'Content-Type': 'application/json' } }));
+  const copy = (v) => reply(JSON.parse(JSON.stringify(v)));
+  const merge = (t, s) => { for (const k in s) { if (s[k] && typeof s[k] === 'object') merge(t[k] = t[k] || {}, s[k]); else t[k] = s[k]; } };
+
+  window.fetch = function (url, opts) {
+    const path = String(url), post = opts && opts.method === 'POST';
+    if (!path.startsWith('/api/')) return realFetch(url, opts);
+    if (path === '/api/device') return copy(M.device);
+    if (path === '/api/status') return copy(M.status);
+    if (path === '/api/network/wifi-scan') return copy(M.scan || []);
+    if (path === '/api/auth/status') return reply({ authRequired: !!M.auth, authenticated: !M.auth });
+    if (path === '/api/auth/login') return reply({ token: 'preview', expiresInSec: 1800 });
+    if (path === '/api/config') {
+      if (!post) return copy(M.config);
+      const body = JSON.parse(opts.body);
+      console.log('[preview] POST config', body);
+      merge(M.config, body);
+      return reply({ rebootRequired: !!(body.network || body.device), reloginRequired: false });
+    }
+    if (path.startsWith('/api/action/')) {
+      const name = path.slice(12), data = JSON.parse(opts.body || '{}');
+      console.log('[preview] action', name, data);
+      if (M.onAction) M.onAction(name, data);
+    }
+    return reply({});
+  };
+
+  window.addEventListener('load', function () {
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:50%;bottom:46px;transform:translateX(-50%);z-index:9999;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96vw;padding:6px;border-radius:12px;background:#111c;';
+    const btn = (label, fn) => {
+      const b = document.createElement('button');
+      b.textContent = label; b.type = 'button'; b.onclick = fn;
+      b.style.cssText = 'padding:6px 10px;border:0;border-radius:8px;background:#fff2;color:#fff;cursor:pointer;font:12px system-ui,sans-serif';
+      bar.appendChild(b);
+    };
+    const theme = (t) => () => { S.theme = t; applyTheme(); };
+    btn('Day', theme('light'));
+    btn('Night', theme('dark'));
+    btn('Login', () => showLogin());
+    NAV.forEach((n) => btn(n.t, () => { showApp(); S.page = n.id; render(); }));
+    btn('✕', () => bar.remove());
+    document.body.appendChild(bar);
+  });
+})();
+
+</script>
+<script>
+/* ============================================================
+   Minimal QR code generator (byte mode, error correction M, versions 1-10).
+   Self-contained: no network, no external library. Enough for URLs up to ~210 chars.
+
+   QR.svg(text, opts) -> SVG markup string. The code is always dark modules on a white
+   quiet zone (opts.dark / opts.light / opts.quiet / opts.size), whatever the UI theme,
+   because scanners need dark-on-light contrast.
+   ============================================================ */
+'use strict';
+
+const QR = (function () {
+  // Per version 1..10 for level M: [EC codewords per block, number of blocks]
+  const ECC = [null, [10, 1], [16, 1], [26, 1], [18, 2], [24, 2], [16, 4], [18, 4], [22, 4], [22, 5], [26, 5]];
+  const MAX_VER = 10;
+
+  const bit = (x, i) => ((x >>> i) & 1) !== 0;
+
+  function rawModules(ver) {
+    let r = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) { const n = Math.floor(ver / 7) + 2; r -= (25 * n - 10) * n - 55; if (ver >= 7) r -= 36; }
+    return r;
+  }
+  function alignPositions(ver) {
+    if (ver === 1) return [];
+    const n = Math.floor(ver / 7) + 2, size = ver * 4 + 17;
+    const step = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2;
+    const p = [6];
+    for (let pos = size - 7; p.length < n; pos -= step) p.splice(1, 0, pos);
+    return p;
+  }
+  const dataCapacity = (ver) => Math.floor(rawModules(ver) / 8) - ECC[ver][0] * ECC[ver][1];
+
+  // ----- Reed-Solomon over GF(256), polynomial 0x11D -----
+  function gfMul(x, y) { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; }
+  function rsDivisor(deg) {
+    const r = new Array(deg).fill(0); r[deg - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < deg; i++) {
+      for (let j = 0; j < deg; j++) { r[j] = gfMul(r[j], root); if (j + 1 < deg) r[j] ^= r[j + 1]; }
+      root = gfMul(root, 2);
+    }
+    return r;
+  }
+  function rsRemainder(data, div) {
+    const r = div.map(() => 0);
+    data.forEach((b) => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gfMul(c, f); }); });
+    return r;
+  }
+
+  function utf8(str) { return Array.from(new TextEncoder().encode(str)); }
+
+  // Data bits -> padded data codewords -> blocks with EC -> interleaved codewords.
+  function buildCodewords(bytes, ver) {
+    const cap = dataCapacity(ver), bits = [];
+    const put = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    put(4, 4); put(bytes.length, ver >= 10 ? 16 : 8);
+    bytes.forEach((b) => put(b, 8));
+    put(0, Math.min(4, cap * 8 - bits.length));
+    put(0, (8 - bits.length % 8) % 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let pad = 0xEC; data.length < cap; pad ^= 0xEC ^ 0x11) data.push(pad);
+
+    const [eccLen, nBlocks] = ECC[ver];
+    const raw = Math.floor(rawModules(ver) / 8);
+    const nShort = nBlocks - raw % nBlocks, shortLen = Math.floor(raw / nBlocks);
+    const div = rsDivisor(eccLen), blocks = [];
+    for (let i = 0, k = 0; i < nBlocks; i++) {
+      const len = shortLen - eccLen + (i < nShort ? 0 : 1);
+      const dat = data.slice(k, k + len); k += len;
+      const ecc = rsRemainder(dat, div);
+      if (i < nShort) dat.push(0);                       // placeholder keeps block lengths equal
+      blocks.push(dat.concat(ecc));
+    }
+    const out = [];
+    for (let i = 0; i < blocks[0].length; i++)
+      blocks.forEach((b, j) => { if (i !== shortLen - eccLen || j >= nShort) out.push(b[i]); });
+    return out;
+  }
+
+  function makeMatrix(codewords, ver) {
+    const size = ver * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(false));
+    const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+    const set = (x, y, dark) => { mod[y][x] = dark; fn[y][x] = true; };
+
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy)), x = cx + dx, y = cy + dy;
+        if (x >= 0 && x < size && y >= 0 && y < size) set(x, y, d !== 2 && d !== 4);
+      }
+    });
+    const ap = alignPositions(ver), n = ap.length;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) continue;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(ap[i] + dx, ap[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }
+    function formatBits(mask) {                           // level M = 0b00
+      const data = mask; let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      const bits = ((data << 10) | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) set(8, i, bit(bits, i));
+      set(8, 7, bit(bits, 6)); set(8, 8, bit(bits, 7)); set(7, 8, bit(bits, 8));
+      for (let i = 9; i < 15; i++) set(14 - i, 8, bit(bits, i));
+      for (let i = 0; i < 8; i++) set(size - 1 - i, 8, bit(bits, i));
+      for (let i = 8; i < 15; i++) set(8, size - 15 + i, bit(bits, i));
+      set(8, size - 8, true);
+    }
+    formatBits(0);
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1F25);
+      const bits = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) { const a = size - 11 + i % 3, b = Math.floor(i / 3); set(a, b, bit(bits, i)); set(b, a, bit(bits, i)); }
+    }
+
+    // zig-zag placement of data
+    for (let i = 0, right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let v = 0; v < size; v++) for (let j = 0; j < 2; j++) {
+        const x = right - j, y = ((right + 1) & 2) === 0 ? size - 1 - v : v;
+        if (!fn[y][x] && i < codewords.length * 8) { mod[y][x] = bit(codewords[i >>> 3], 7 - (i & 7)); i++; }
+      }
+    }
+
+    const applyMask = (m) => {
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const inv = [(x + y) % 2 === 0, y % 2 === 0, x % 3 === 0, (x + y) % 3 === 0,
+          (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, x * y % 2 + x * y % 3 === 0,
+          (x * y % 2 + x * y % 3) % 2 === 0, ((x + y) % 2 + x * y % 3) % 2 === 0][m];
+        if (!fn[y][x] && inv) mod[y][x] = !mod[y][x];
+      }
+    };
+    function penalty() {                                  // runs (N1), 2x2 blocks (N2), dark balance (N4)
+      let p = 0, dark = 0;
+      for (let t = 0; t < 2; t++) for (let a = 0; a < size; a++) {
+        let run = 1;
+        for (let b = 1; b < size; b++) {
+          const cur = t ? mod[b][a] : mod[a][b], prev = t ? mod[b - 1][a] : mod[a][b - 1];
+          if (cur === prev) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1;
+        }
+      }
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        if (mod[y][x]) dark++;
+        if (x < size - 1 && y < size - 1 && mod[y][x] === mod[y][x + 1] && mod[y][x] === mod[y + 1][x] && mod[y][x] === mod[y + 1][x + 1]) p += 3;
+      }
+      return p + Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    }
+    let best = 0, bestP = Infinity;
+    for (let m = 0; m < 8; m++) {
+      applyMask(m); formatBits(m);
+      const p = penalty();
+      if (p < bestP) { best = m; bestP = p; }
+      applyMask(m);                                       // undo
+    }
+    applyMask(best); formatBits(best);
+    return mod;
+  }
+
+  function matrix(text) {
+    const bytes = utf8(String(text));
+    let ver = 1;
+    while (ver <= MAX_VER && dataCapacity(ver) * 8 < 4 + (ver >= 10 ? 16 : 8) + bytes.length * 8) ver++;
+    if (ver > MAX_VER) throw new Error('QR: text too long');
+    return makeMatrix(buildCodewords(bytes, ver), ver);
+  }
+
+  function svg(text, opts) {
+    const o = Object.assign({ dark: '#000', light: '#fff', quiet: 4, size: 180 }, opts);
+    const m = matrix(text), n = m.length, t = n + o.quiet * 2;
+    let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) d += `M${x + o.quiet} ${y + o.quiet}h1v1h-1z`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${o.size}" height="${o.size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${t}" height="${t}" fill="${o.light}"/><path d="${d}" fill="${o.dark}"/></svg>`;
+  }
+
+  return { matrix, svg };
+})();
+
+</script>
+<script>
+/* SHN_WebPanel core: state, API, form engine, shell, session. Project code goes in app.js. */
+'use strict';
+
+// ---------- Central strings (kept together to ease future localization) ----------
+
+const STR = {
+  save: 'Save Changes', saving: 'Saving…', revert: 'Revert',
+  unreachable: 'Unable to reach the device.',
+  sessionExpired: 'Session expired. Please sign in again.',
+  fixFields: 'Please fix the highlighted fields.',
+  saved: 'Saved and applied immediately — no reboot needed.',
+  savedReboot: 'Saved. Reboot the device for these changes to take effect.',
+};
+
+// ---------- Navigation (data-driven; groups and tabs are optional) ----------
+
+const NAV = [];
+const PAGES = {};
+
+const S = {
+  page: 'dashboard',
+  tab: {},
+  theme: localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
+  dev: null,        // GET /api/device (public): model, versions, vendor
+  cfg: null,        // last GET /api/config (never contains passwords)
+  status: null,     // last GET /api/status
+  authRequired: false,
+};
+const $ = (s) => document.querySelector(s);
+
+let authToken = null;
+let pollTimer = null;
+
+// ---------- API layer ----------
+// Every request carries X-Panel (anti-CSRF)
+// and, once signed in, the bearer token. Replies use the template envelope:
+//   { ok: true, data } | { ok: false, error: { code, message } }
+
+function reqHeaders(extra) {
+  const h = { 'X-Panel': '1', ...(extra || {}) };
+  if (authToken) h.Authorization = 'Bearer ' + authToken;
+  return h;
+}
+
+async function apiHandle(res, quiet401) {
+  let body;
+  try { body = await res.json(); } catch (e) { throw { message: 'Invalid response from device.' }; }
+  if (res.status === 401 && !quiet401) { showLogin(STR.sessionExpired); throw { message: STR.sessionExpired, code: 'UNAUTHENTICATED' }; }
+  if (!body.ok) throw body.error || { message: 'Request failed.' };
+  return body.data;
+}
+
+const api = {
+  async get(path, quiet401) {
+    let res;
+    try { res = await fetch(path, { headers: reqHeaders() }); } catch (e) { throw { message: STR.unreachable }; }
+    return apiHandle(res, quiet401);
+  },
+  async post(path, body, quiet401) {
+    let res;
+    try {
+      res = await fetch(path, { method: 'POST', headers: reqHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) });
+    } catch (e) { throw { message: STR.unreachable }; }
+    return apiHandle(res, quiet401);
+  },
+  async upload(path, formData) {
+    let res;
+    try { res = await fetch(path, { method: 'POST', headers: reqHeaders(), body: formData }); } catch (e) { throw { message: STR.unreachable }; }
+    return apiHandle(res);
+  },
+};
+
+// ---------- Small helpers ----------
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const isIPv4 = (v) => /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(v);
+const isHost = (v) => isIPv4(v) || /^[a-zA-Z0-9]([a-zA-Z0-9.-]{0,251}[a-zA-Z0-9])?$/.test(v);
+const fmtNum = (n) => (n === undefined || n === null) ? '—' : Number(n).toLocaleString();
+function fmtUptime(sec) {
+  const d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+  return d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
+}
+function getPath(o, path) { return path.split('.').reduce((a, k) => (a && a[k] !== undefined) ? a[k] : undefined, o); }
+function setPath(o, path, v) {
+  const k = path.split('.');
+  k.slice(0, -1).forEach((p) => { if (typeof o[p] !== 'object' || o[p] === null) o[p] = {}; o = o[p]; });
+  o[k[k.length - 1]] = v;
+}
+function deepMerge(t, s) {
+  for (const k in s) {
+    if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) { if (typeof t[k] !== 'object' || !t[k]) t[k] = {}; deepMerge(t[k], s[k]); }
+    else t[k] = s[k];
+  }
+  return t;
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ---------- Toast / banner / modal ----------
+
+function toast(m, isError) {
+  const x = $('#toast'); x.textContent = m; x.classList.toggle('error', !!isError);
+  x.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => x.classList.remove('show'), 3500);
+}
+function showBanner(html) { const b = $('#banner'); b.innerHTML = html; b.classList.remove('hidden'); }
+function hideBanner() { $('#banner').classList.add('hidden'); }
+function showRebootBanner() {
+  showBanner(`<span><b>Reboot required.</b> Network or HTTPS changes take effect after a reboot.</span><button class="btn primary" id="bannerReboot">Reboot now</button>`);
+  $('#bannerReboot').onclick = () => confirmAction('restart');
+}
+function modal(title, text, okLabel, danger, onOk) {
+  $('#modal').innerHTML = `<div class="modalBack"><div class="modal" role="dialog" aria-modal="true">
+    <h2>${esc(title)}</h2><p>${esc(text)}</p>
+    <div class="modalActions"><button class="btn" id="modalCancel">Cancel</button>
+    <button class="btn ${danger ? 'danger' : 'primary'}" id="modalOk">${esc(okLabel)}</button></div></div></div>`;
+  $('#modalCancel').onclick = () => { $('#modal').innerHTML = ''; };
+  $('#modalOk').onclick = () => { $('#modal').innerHTML = ''; onOk(); };
+  $('#modalCancel').focus();
+}
+
+// ---------- Form engine ----------
+// A field descriptor: { path, label, type, hint, options, num, bool, min, max, step,
+//                       required, maxLen, placeholder, validate }
+// type: text | password | number | select | toggle | terminator
+// `path` is the dotted position in the config JSON ("network.ethIp").
+
+const fid = (path) => 'f_' + path.replace(/[^A-Za-z0-9]/g, '_');
+const plainField = (id, label, hint, value) => `<div class="field"><label for="${id}">${esc(label)}</label><div class="ctl"><input id="${id}" type="number" min="0" max="255" value="${value}"></div><div class="msg"><div class="fhint">${esc(hint)}</div></div></div>`;
+
+// The firmware stores the terminator as a raw character; a text box cannot hold a
+// real newline, so show \n \r \t \0 as readable escapes and decode them on save.
+const termEnc = (c) => ({ '\n': '\\n', '\r': '\\r', '\t': '\\t', '\0': '\\0' }[c] ?? (c ?? '\\n'));
+const termDec = (s) => ({ '\\n': '\n', '\\r': '\r', '\\t': '\t', '\\0': '\0' }[s] ?? (s && s.length ? s[0] : '\n'));
+
+function fieldHtml(f, cfg) {
+  const id = fid(f.path);
+  let v = getPath(cfg || {}, f.path);
+  const hint = f.hint ? `<div class="fhint">${esc(f.hint)}</div>` : '';
+
+  if (f.type === 'toggle') {
+    return `<div class="field tog"><div class="switchRow"><div><div class="tt">${esc(f.label)}</div>${f.hint ? `<div class="ts">${esc(f.hint)}</div>` : ''}</div>
+      <label class="switch"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><span class="slider"></span></label></div></div>`;
+  }
+  let control, wrap = '';
+  if (f.type === 'select') {
+    const cur = f.bool ? String(!!v) : String(v ?? '');
+    control = `<select id="${id}">${f.options.map(([val, txt]) => `<option value="${esc(val)}" ${String(val) === cur ? 'selected' : ''}>${esc(txt)}</option>`).join('')}</select>`;
+  } else if (f.type === 'password') {
+    control = `<input id="${id}" type="password" autocomplete="new-password" placeholder="${esc(f.placeholder || '')}"><button type="button" class="pwBtn" data-for="${id}" aria-label="Show password">👁</button>`;
+    wrap = 'pw';
+  } else {
+    if (f.type === 'terminator') v = termEnc(v);
+    const attrs = [f.min !== undefined ? `min="${f.min}"` : '', f.max !== undefined ? `max="${f.max}"` : '', f.step ? `step="${f.step}"` : '',
+      f.placeholder ? `placeholder="${esc(f.placeholder)}"` : '', f.maxLen ? `maxlength="${f.maxLen}"` : ''].filter(Boolean).join(' ');
+    control = `<input id="${id}" type="${f.type === 'number' ? 'number' : 'text'}" value="${esc(v ?? '')}" ${attrs} autocomplete="off">`;
+    if (f.unit) { control += `<span class="u">${esc(f.unit)}</span>`; wrap = 'unit'; }
+  }
+  // Three rows — label / control / message — so a subgrid can align them across a row.
+  return `<div class="field"><label for="${id}">${esc(f.label)}${f.required ? ' *' : ''}</label><div class="ctl ${wrap}">${control}</div>
+    <div class="msg">${hint}<div class="fieldError" id="${id}-err"></div></div></div>`;
+}
+const fieldsHtml = (fields, cfg) => fields.map((f) => fieldHtml(f, cfg)).join('');
+
+// Password reveal buttons (works for fields rendered at any time).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.pwBtn');
+  if (!b) return;
+  const inp = document.getElementById(b.dataset.for);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+});
+
+function fieldError(f, msg) {
+  const id = fid(f.path), el = $('#' + id + '-err'), input = $('#' + id);
+  if (el) el.textContent = msg || '';
+  if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+}
+function readField(f) {
+  const el = $('#' + fid(f.path));
+  if (!el) return undefined;
+  if (f.type === 'toggle') return el.checked;
+  if (f.type === 'number') return el.value === '' ? NaN : Number(el.value);
+  if (f.type === 'select') return f.bool ? el.value === 'true' : (f.num ? parseInt(el.value, 10) : el.value);
+  if (f.type === 'terminator') return termDec(el.value);
+  return el.value;
+}
+
+// Validates a list of fields; returns { ok, payload } where payload is nested by path.
+function collect(fields) {
+  const payload = {};
+  let ok = true;
+  fields.forEach((f) => {
+    const v = readField(f);
+    if (v === undefined) return;
+    let err = '';
+    if (f.type === 'number') {
+      if (Number.isNaN(v)) err = 'Enter a number.';
+      else if ((f.min !== undefined && v < f.min) || (f.max !== undefined && v > f.max)) err = `Must be between ${f.min} and ${f.max}.`;
+    } else if (typeof v === 'string' && f.type !== 'password') {
+      if (f.required && !v.trim()) err = 'This field is required.';
+      else if (f.maxLen && v.length > f.maxLen) err = `At most ${f.maxLen} characters.`;
+    }
+    if (!err && f.validate) err = f.validate(v) || '';
+    fieldError(f, err);
+    if (err) ok = false;
+    setPath(payload, f.path, typeof v === 'string' && f.type !== 'password' && f.type !== 'terminator' ? v.trim() : v);
+  });
+  return { ok, payload };
+}
+
+function setBusy(btn, label) { btn.dataset.label = btn.dataset.label || btn.textContent; btn.disabled = true; btn.textContent = label; }
+function clearBusy(btn) { btn.disabled = false; btn.textContent = btn.dataset.label; }
+function note(id, msg, kind) { const el = $('#' + id); if (el) { el.textContent = msg || ''; el.className = (id === 'scanNote' ? 'fhint ' : 'saveNote ') + (kind || ''); } }
+
+// Generic save: validate `fields`, let `extra(payload)` add/adjust values (return a string to abort
+// with that message), POST /api/config, then merge the result into the cached config.
+async function saveFields(btn, fields, noteId, extra) {
+  const { ok, payload } = collect(fields);
+  if (!ok) { toast(STR.fixFields, true); note(noteId, STR.fixFields, 'err'); return null; }
+  if (extra) {
+    const problem = extra(payload);
+    if (problem) { toast(problem, true); note(noteId, problem, 'err'); return null; }
+  }
+  // An empty secret field keeps the saved value (Wi-Fi is the exception: empty = open network).
+  ((S.dev && S.dev.secrets) || []).forEach((p) => {
+    if (p === 'network.wifiPass' || getPath(payload, p) !== '') return;
+    const k = p.split('.');
+    delete getPath(payload, k.slice(0, -1).join('.'))[k[k.length - 1]];
+  });
+  setBusy(btn, STR.saving);
+  try {
+    const r = await api.post('/api/config', payload);
+    // Secrets are write-only: never keep them in the cached config.
+    const keep = JSON.parse(JSON.stringify(payload));
+    if (keep.security) delete keep.security.newPassword;
+    ((S.dev && S.dev.secrets) || []).forEach((p) => { if (getPath(keep, p) !== undefined) setPath(keep, p, ''); });
+    if (S.cfg) deepMerge(S.cfg, keep);
+    note(noteId, r.rebootRequired ? STR.savedReboot : STR.saved, 'ok');
+    toast(r.rebootRequired ? STR.savedReboot : 'Settings saved.');
+    if (r.rebootRequired) showRebootBanner();
+    if (r.reloginRequired) { toast('Credentials changed — please sign in again.'); showLogin(); clearBusy(btn); return r; }
+    clearBusy(btn);
+    return r;
+  } catch (e) {
+    note(noteId, e.message || 'Failed to save settings.', 'err');
+    toast(e.message || 'Failed to save settings.', true);
+    clearBusy(btn);
+    return null;
+  }
+}
+
+async function loadConfig() {
+  S.cfg = await api.get('/api/config');
+  return S.cfg;
+}
+
+// ---------- Theme ----------
+
+// logo.png has white lettering (made for dark bars); the day theme uses logo-day.png (dark lettering).
+function fixLogos() {
+  const src = S.theme === 'dark' ? 'data:image/png;base64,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' : 'data:image/png;base64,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';
+  document.querySelectorAll('img[data-logo]').forEach((i) => { if (i.getAttribute('src') !== src) i.setAttribute('src', src); });
+}
+
+function applyTheme() {
+  document.documentElement.dataset.theme = S.theme;
+  fixLogos();
+  $('#theme').textContent = S.theme === 'dark' ? '☀' : '☾';
+  localStorage.theme = S.theme;
+}
+
+// ---------- Branding (from GET /api/device — PanelInfo in the sketch) ----------
+
+function applyDevice() {
+  const d = S.dev;
+  if (!d) return;
+  const text = { name: d.deviceName, nameUpper: [d.deviceId, d.deviceName].filter(Boolean).join(' · ').toUpperCase(), desc: d.deviceDesc };
+  document.querySelectorAll('a[data-site]').forEach((x) => { if (d.website) x.href = d.website; else x.removeAttribute('href'); });
+  document.querySelectorAll('[data-dev]').forEach((el) => { const v = text[el.dataset.dev]; if (v !== undefined) el.textContent = v; });
+  document.title = `${d.deviceName} · Configuration Console`;
+}
+
+// ---------- Rendering shell ----------
+
+function renderNav() {
+  let lastGroup = null, html = '';
+  NAV.forEach((n) => {
+    if (n.group && n.group !== lastGroup) { html += `<span class="nav-group">${esc(n.group)}</span>`; lastGroup = n.group; }
+    html += `<button class="nav ${n.id === S.page ? 'active' : ''}" data-page="${n.id}"><span class="nav-ic">${n.i}</span>${esc(n.t)}</button>`;
+  });
+  $('#nav').innerHTML = html;
+  document.querySelectorAll('[data-page]').forEach((x) => { x.onclick = () => { S.page = x.dataset.page; render(); closeMenu(); }; });
+}
+function tabsHtml() {
+  const n = NAV.find((x) => x.id === S.page);
+  if (!n.tabs) return '';
+  if (!S.tab[S.page]) S.tab[S.page] = n.tabs[0][0];
+  return `<div class="tabs" role="tablist">${n.tabs.map((x) => `<button class="tab ${S.tab[S.page] === x[0] ? 'active' : ''}" role="tab" data-tab="${x[0]}">${esc(x[1])}</button>`).join('')}</div>`;
+}
+function closeMenu() { $('#side').classList.remove('open'); $('#overlay').classList.remove('visible'); }
+
+async function render() {
+  renderNav();
+  const n = NAV.find((x) => x.id === S.page);
+  const tabs = tabsHtml();
+  $('#content').innerHTML = `<h1>${esc(n.t)}</h1><p class="desc">${esc(PAGES[S.page].desc)}</p>${tabs}<div id="pageBody"></div>`;
+  document.querySelectorAll('[data-tab]').forEach((x) => { x.onclick = () => { S.tab[S.page] = x.dataset.tab; render(); }; });
+  const body = $('#pageBody');
+  body.innerHTML = '<p class="muted">Loading…</p>';
+  try { await PAGES[S.page].render(body); }
+  catch (e) { if (e.code !== 'UNAUTHENTICATED') body.innerHTML = `<p class="muted">${esc(e.message || 'Failed to load.')}</p>`; }
+  $('#content').scrollTop = 0;
+  fixLogos();
+}
+
+// ---------- Small UI builders ----------
+
+const metric = (label, value) => `<div class="card"><div class="muted">${esc(label)}</div><div class="metric">${esc(value)}</div></div>`;
+const badge = (text, kind) => `<span class="badge ${kind || ''}">${esc(text)}</span>`;
+const callout = (html) => `<div class="callout">${html}</div>`;
+const infoRows = (rows) => `<table>${rows.map(([k, v, id]) => `<tr><td class="k">${esc(k)}</td><td class="mono" ${id ? `id="${id}"` : ''}>${esc(v)}</td></tr>`).join('')}</table>`;
+function saveBar(saveId, noteId, withRevert) {
+  return `<div class="buttons"><button class="btn primary" id="${saveId}">${STR.save}</button>${withRevert ? `<button class="btn" id="${saveId}Rev">${STR.revert}</button>` : ''}</div><div class="saveNote" id="${noteId}"></div>`;
+}
+
+// ============================================================
+// Public API for project code (app.js)
+// ============================================================
+const Panel = {
+  // page: { id, title, icon, group, tabs, desc, render(el), onStatus(status, el) }
+  addPage(p, beforeId) {
+    const entry = { id: p.id, t: p.title, i: p.icon || '•', group: p.group, tabs: p.tabs };
+    const k = NAV.findIndex((n) => n.id === beforeId);
+    NAV.splice(k < 0 ? NAV.length : k, 0, entry);
+    PAGES[p.id] = p;
+  },
+  removePage(id) { const k = NAV.findIndex((n) => n.id === id); if (k >= 0) NAV.splice(k, 1); delete PAGES[id]; },
+  // A complete settings page from field descriptors only.
+  formPage(p, beforeId) {
+    this.addPage({ ...p, async render(b) {
+      const cfg = await loadConfig();
+      b.innerHTML = `<div class="form"><div class="formHead"><h3>${esc(p.title)}</h3></div><div class="fgrid">${fieldsHtml(p.fields, cfg)}</div></div>` + saveBar('fpSave', 'fpNote', true);
+      $('#fpSaveRev').onclick = () => render();
+      $('#fpSave').onclick = (e) => saveFields(e.target, p.fields, 'fpNote');
+    } }, beforeId);
+  },
+  // Runs firmware action registered with panel.onAction(name, ...).
+  action(name, data) { return api.post('/api/action/' + name, data); },
+};
+
+// ============================================================
+// Live status, actions, session
+// ============================================================
+
+function setOnline(on) {
+  $('#statusText').textContent = on ? 'Online' : 'Offline';
+  $('#statusPill').style.color = on ? 'var(--ok)' : 'var(--danger)';
+}
+
+async function refreshStatus() {
+  try {
+    const s = await api.get('/api/status');
+    S.status = s;
+    setOnline(true);
+    const d = S.dev || {};
+    $('#tickerText').textContent = `All rights reserved © ${new Date().getFullYear()} ${d.vendor || ''} · ${d.deviceName || ''} · Firmware v${d.fwVersion || ''} · ${s.hostname || ''} · IP ${(s.eth && s.eth.ip) || (s.wifi && s.wifi.ip) || '—'}     `;
+    return s;
+  } catch (e) { if (e.code !== 'UNAUTHENTICATED') setOnline(false); throw e; }
+}
+
+// After each status poll a page may update its read-only parts via onStatus(status, bodyEl).
+function pageStatusHook() {
+  const p = PAGES[S.page], body = $('#pageBody');
+  if (S.status && body && p && p.onStatus) p.onStatus(S.status, body);
+}
+
+async function pollOnce() {
+  if (document.hidden || !authToken && S.authRequired) return;
+  try { await refreshStatus(); pageStatusHook(); } catch (e) { /* offline indicator already set */ }
+}
+function startPolling() { stopPolling(); pollTimer = setInterval(pollOnce, 2500); }
+function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+function confirmAction(a) {
+  const factory = a === 'factory';
+  modal(factory ? 'Factory reset' : 'Reboot device',
+    factory ? 'All saved configuration will be erased and the device will restart with defaults.' : 'The device will restart and the console is unavailable for a few seconds. ',
+    factory ? 'Factory reset' : 'Reboot', factory, async () => {
+      try { await api.post(factory ? '/api/system/factory-reset' : '/api/system/reboot'); toast((factory ? 'Factory reset' : 'Reboot') + ' command sent.'); waitForDevice(); }
+      catch (e) { toast(e.message || 'Command failed.', true); }
+    });
+}
+
+// After reboot/OTA/factory reset: wait for the device, then reload (init() decides sign-in vs app).
+async function waitForDevice() {
+  stopPolling();
+  $('#statusText').textContent = 'Restarting…';
+  $('#statusPill').style.color = 'var(--danger)';
+  await sleep(3000); // give it time to actually go down first
+  for (;;) {
+    try { const r = await fetch('/api/device', { headers: { 'X-Panel': '1' } }); if (r.ok) { location.reload(); return; } } catch (e) { /* still down */ }
+    await sleep(2000);
+  }
+}
+
+function hideBoot() { const b = $('#boot'); if (b) b.remove(); }
+
+function showLogin(msg) {
+  stopPolling();
+  hideBoot();
+  authToken = null;
+  hideBanner();
+  $('#appRoot').classList.add('hidden');
+  $('#login-screen').classList.remove('hidden');
+  $('#login-pass').value = '';
+  $('#login-err').textContent = msg || '';
+  $('#login-user').value = localStorage.lastUser || '';
+  ($('#login-user').value ? $('#login-pass') : $('#login-user')).focus();
+}
+function showApp() {
+  hideBoot();
+  const net = NAV.find((n) => n.id === 'network');
+  if (net && !(S.dev && S.dev.hasEthernet)) { net.tabs = [['wifi', 'Wi-Fi']]; S.tab.network = 'wifi'; }
+  $('#login-screen').classList.add('hidden');
+  $('#appRoot').classList.remove('hidden');
+  $('#logoutBtn').classList.toggle('hidden', !S.authRequired);
+  applyTheme(); applyDevice();
+  render();
+  pollOnce();
+  startPolling();
+}
+
+async function doLogin() {
+  const user = $('#login-user').value, pass = $('#login-pass').value, err = $('#login-err'), btn = $('#login-btn');
+  err.textContent = '';
+  setBusy(btn, 'Signing in…');
+  try {
+    const d = await api.post('/api/auth/login', { username: user, password: pass }, true);
+    authToken = d.token || null; S.sessionSec = d.expiresInSec;
+    localStorage.lastUser = user;
+    showApp();
+  } catch (e) { err.textContent = e.message || 'Login failed.'; $('#login-pass').value = ''; }
+  clearBusy(btn);
+}
+async function doLogout() {
+  try { await api.post('/api/auth/logout', {}, true); } catch (e) { /* ignore */ }
+  showLogin();
+}
+
+// ---------- Wiring ----------
+
+$('#login-btn').onclick = doLogin;
+$('#login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
+document.querySelectorAll('.action').forEach((x) => { x.onclick = () => { const a = x.dataset.action; closeMenu(); a === 'logout' ? doLogout() : confirmAction(a); }; });
+$('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
+$('#menu').onclick = () => { $('#side').classList.add('open'); $('#overlay').classList.add('visible'); };
+$('#overlay').onclick = closeMenu;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); $('#modal').innerHTML = ''; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) pollOnce(); });
+
+document.addEventListener('DOMContentLoaded', async function init() {
+  applyTheme();
+  try { S.dev = await api.get('/api/device', true); applyDevice(); } catch (e) { /* branding is optional */ }
+  try {
+    const a = await api.get('/api/auth/status', true);
+    S.authRequired = a.authRequired;
+    if (!a.authRequired || a.authenticated) showApp(); else showLogin(a.lockoutSec ? `Too many attempts. Try again in ${a.lockoutSec} s.` : '');
+  } catch (e) { showLogin(e.message || STR.unreachable); }
+});
+
+</script>
+<script>
+/* SHN_WebPanel built-in pages. Remove any from app.js with Panel.removePage(id). */
+'use strict';
+
+// ---------- Dashboard: network cards + whatever the firmware puts in status.cards ----------
+const card = (label, value, sub, kind) => `<div class="card ${esc(kind || '')}"><div class="muted">${esc(label)}</div><div class="metric">${esc(value)}</div><div class="muted">${esc(sub || '')}</div></div>`;
+function dashboardHtml(s) {
+  const eth = S.dev && S.dev.hasEthernet ? card('Ethernet', s.ethLinked ? 'Linked' : 'Down', (s.eth && s.eth.ip) || '—', s.ethLinked ? 'ok' : 'warn') : '';
+  return `<div class="grid">${eth}${card('Wi-Fi', s.wifiLinked ? 'Linked' : 'Not linked', (s.wifi && s.wifi.ip) || '—', s.wifiLinked ? 'ok' : 'off')}
+    ${(s.cards || []).map((c) => card(c.label, c.value, c.sub, c.kind)).join('')}</div>`;
+}
+Panel.addPage({ id: 'dashboard', title: 'Dashboard', icon: '▦', group: 'DEVICE', desc: 'Live status of the device.',
+  async render(b) { b.innerHTML = dashboardHtml(S.status || await refreshStatus()); },
+  onStatus(s, b) { b.innerHTML = dashboardHtml(s); } });
+
+// ---------- Network ----------
+
+const ipRule = (opt) => (v) => (opt && !v) ? '' : (isIPv4(v) ? '' : 'Enter a valid IPv4 address.');
+const dhcpSelected = (p) => $('#' + fid(`network.${p}Dhcp`)).value === 'true';
+const addrFields = (p) => {
+  // Static values only matter with DHCP off and, for Wi-Fi, a network name.
+  const skip = () => dhcpSelected(p) || (p === 'wifi' && !$('#' + fid('network.wifiSsid')).value.trim());
+  const needStatic = (rule) => (v) => skip() ? '' : rule(v);
+  return [
+    { path: `network.${p}Dhcp`, label: 'Addressing', type: 'select', bool: true, options: [[true, 'DHCP'], [false, 'Static']] },
+    { path: `network.${p}Ip`, label: 'IP address', type: 'text', validate: needStatic(ipRule(false)) },
+    { path: `network.${p}Mask`, label: 'Subnet mask', type: 'text', validate: needStatic(ipRule(false)) },
+    { path: `network.${p}Gw`, label: 'Gateway', type: 'text', validate: needStatic(ipRule(true)) },
+    { path: `network.${p}Dns`, label: 'DNS', type: 'text', validate: needStatic(ipRule(true)) },
+  ];
+};
+// The device never sends the saved Wi-Fi password back, so this field always starts empty and
+// whatever it holds when the tab is saved IS the password: empty means an open network.
+const wifiFields = [
+  { path: 'network.wifiSsid', label: 'Network (SSID)', type: 'text', maxLen: 32 },
+  { path: 'network.wifiPass', label: 'Password', type: 'password', maxLen: 64, placeholder: 'Empty = open network',
+    hint: 'Leave empty for an open network!' },
+];
+
+// In DHCP mode the address fields are read-only and show the live lease; in Static mode they are
+// editable and show the saved configuration.
+function applyAddressing(p) {
+  const dhcp = dhcpSelected(p), live = S.status && S.status[p], linked = S.status && (p === 'eth' ? S.status.ethLinked : S.status.wifiLinked);
+  [['Ip', 'ip'], ['Mask', 'mask'], ['Gw', 'gateway'], ['Dns', 'dns']].forEach(([k, sk]) => {
+    const el = $('#' + fid(`network.${p}${k}`));
+    if (!el) return;
+    el.readOnly = dhcp; el.classList.toggle('live', dhcp);
+    if (dhcp) { if (linked && live) el.value = live[sk] || ''; }
+    else el.value = getPath(S.cfg, `network.${p}${k}`) || '';
+  });
+}
+
+Panel.addPage({ id: 'network', title: 'Network', icon: '⌁', group: 'CONFIGURATION', tabs: [['eth', 'Ethernet'], ['wifi', 'Wi-Fi']],
+  desc: 'Network settings. Each tab is saved independently.',
+  onStatus(s) {
+    const p = S.tab.network === 'eth' ? 'eth' : 'wifi', linked = p === 'eth' ? s.ethLinked : s.wifiLinked, el = $('#netBadge');
+    if (el) el.innerHTML = badge(linked ? '● linked' : (p === 'eth' ? '● down' : 'not linked'), linked ? 'ok' : 'off');
+    const sel = $('#' + fid(`network.${p}Dhcp`));
+    if (sel && sel.value === 'true') applyAddressing(p);
+  },
+  async render(b) {
+    const cfg = await loadConfig(), t = S.tab.network, p = t === 'eth' ? 'eth' : 'wifi';
+    const linked = S.status ? (p === 'eth' ? S.status.ethLinked : S.status.wifiLinked) : false;
+    const fields = p === 'eth' ? addrFields('eth') : [...wifiFields, ...addrFields('wifi')];
+    let html = `<div class="form"><div class="formHead"><h3>${p === 'eth' ? 'Ethernet' : 'Wi-Fi'}</h3><span id="netBadge">${badge(linked ? '● linked' : (p === 'eth' ? '● down' : 'not linked'), linked ? 'ok' : 'off')}</span></div><div class="fgrid">`;
+    if (p === 'wifi') {
+      const ssid = fid('network.wifiSsid');
+      html += `<div class="field"><label for="${ssid}">Network (SSID)</label>
+        <div class="ctl"><div class="scanRow"><input id="${ssid}" type="text" maxlength="32" value="${esc(cfg.network.wifiSsid || '')}" autocomplete="off"><button class="btn" id="wifiScan" type="button">Scan</button></div>
+        <div class="scanList hidden" id="scanList"></div></div>
+        <div class="msg"><div class="fhint" id="scanNote"></div><div class="fieldError" id="${ssid}-err"></div></div></div>`;
+      html += fieldsHtml(wifiFields.slice(1), cfg);
+    }
+    html += fieldsHtml(addrFields(p), cfg) + `</div></div>` + saveBar('netSave', 'netNote', true);
+    if (p === 'wifi' && cfg.network.wifiSsid) html += `<div class="buttons"><button class="btn danger" id="netForget">Remove network</button></div>`;
+    b.innerHTML = html;
+
+    const dsel = $('#' + fid(`network.${p}Dhcp`));
+    dsel.onchange = () => applyAddressing(p);
+    applyAddressing(p);
+    $('#netSaveRev').onclick = () => render();
+
+    if (p === 'wifi') {
+      $('#wifiScan').onclick = scanWifi;
+      note('scanNote', 'Leave empty to use only the access point.');
+      const forget = $('#netForget');
+      if (forget) forget.onclick = () => modal('Remove network', `Forget "${cfg.network.wifiSsid}"? After a restart the device uses only its own access point.`, 'Remove', true, async () => {
+        try {
+          const r = await api.post('/api/config', { network: { wifiSsid: '', wifiPass: '', wifiDhcp: true } });
+          S.cfg.network.wifiSsid = ''; S.cfg.network.wifiDhcp = true;
+          toast(r.rebootRequired ? STR.savedReboot : 'Network removed.');
+          if (r.rebootRequired) showRebootBanner();
+          render();
+        } catch (e) { toast(e.message || 'Failed to save settings.', true); }
+      });
+      $('#netSave').onclick = (e) => saveFields(e.target, fields, 'netNote', (payload) => {
+        // wifiPass is always sent: empty string = open network (see the comment on wifiFields).
+        // No network name: forget the network, whatever else is on the form.
+        if (!payload.network.wifiSsid) payload.network = { wifiSsid: '', wifiPass: '', wifiDhcp: true };
+        else if (payload.network.wifiDhcp) payload.network = { wifiSsid: payload.network.wifiSsid, wifiPass: payload.network.wifiPass, wifiDhcp: true };
+      }).then(() => { const el = $('#' + fid('network.wifiPass')); if (el) el.value = ''; });
+    } else {
+      $('#netSave').onclick = (e) => saveFields(e.target, fields, 'netNote', (payload) => {
+        if (payload.network.ethDhcp) payload.network = { ethDhcp: true }; // keep the saved static values untouched
+      });
+    }
+  },
+});
+
+async function scanWifi() {
+  const btn = $('#wifiScan'), list = $('#scanList');
+  btn.disabled = true; note('scanNote', 'Scanning…');
+  try {
+    let nets = null;
+    for (let i = 0; i < 25 && !nets; i++) {
+      const d = await api.get('/api/network/wifi-scan');
+      if (Array.isArray(d)) nets = d;
+      else if (d && d.error) throw { message: d.error };
+      else await sleep(800);
+    }
+    if (!nets) throw { message: 'Scan timed out.' };
+    list.innerHTML = nets.map((n) => `<button type="button" data-ssid="${esc(n.ssid)}"><span>${esc(n.ssid)}</span><span class="muted">${n.secure ? '🔒 ' : ''}${esc(n.rssi)} dBm</span></button>`).join('');
+    list.classList.toggle('hidden', !nets.length);
+    list.querySelectorAll('button').forEach((x) => { x.onclick = () => { $('#' + fid('network.wifiSsid')).value = x.dataset.ssid; list.classList.add('hidden'); }; });
+    note('scanNote', `Found ${nets.length} network(s) — pick one from the list.`, 'ok');
+  } catch (e) { note('scanNote', 'Scan failed — ' + (e.message || STR.unreachable), 'err'); }
+  btn.disabled = false;
+}
+
+Panel.addPage({ id: 'security', title: 'Security', icon: '◇', group: 'SYSTEM',
+  desc: 'Manage web panel authentication and access security. Access protection is optional — enable what your deployment needs.',
+  async render(b) {
+    const cfg = await loadConfig();
+    const minPw = (S.dev && S.dev.minPassword) || 6;
+    const toggle = { path: 'security.webUiPasswordEnabled', label: 'Web UI password', type: 'toggle', hint: 'Require sign-in to reach this console' };
+    const pwFields = [
+      { path: 'security.webUiUsername', label: 'Username', type: 'text', required: true, maxLen: 32, validate: (v) => v.includes(':') ? 'A colon is not allowed.' : '' },
+      { path: 'ui.np', label: 'New password', type: 'password', hint: 'leave blank to keep the current one' },
+      { path: 'ui.rp', label: 'Confirm new password', type: 'password' },
+    ];
+    const tlsWeb = { path: 'security.webUiTlsEnabled', label: 'TLS for Web UI (HTTPS)', type: 'toggle', hint: 'Adds an HTTPS listener on :443 with a per-device self-signed certificate; plain HTTP then only redirects. Needs a reboot.' };
+    b.innerHTML = (cfg.security.webUiPasswordEnabled ? '' : callout('<b>Password protection is off.</b> Anyone on the network can open this console and change settings.')) +
+      `<div class="forms">
+        <div class="form"><div class="formHead"><h3>Web panel password</h3></div>${fieldHtml(toggle, cfg)}
+          <div id="pwFields" class="fgrid">${fieldsHtml(pwFields, cfg)}</div><p class="note">Minimum ${minPw} characters. Changing the password signs every browser out.</p>
+          <div class="buttons"><button class="btn primary" id="secPwSave">${STR.save}</button></div><div class="saveNote" id="secPwNote"></div></div>
+        <div class="form"><div class="formHead"><h3>Encryption</h3></div>${fieldHtml(tlsWeb, cfg)}
+          <div class="buttons"><button class="btn primary" id="secTlsSave">${STR.save}</button></div><div class="saveNote" id="secTlsNote"></div></div>
+        ${S.authRequired ? `<div class="form"><div class="formHead"><h3>Session</h3></div><p class="note" style="margin-top:0">You are signed in. Sessions end after ${Math.round((S.sessionSec || 1800) / 60)} minutes without activity.</p>
+          <div class="buttons"><button class="btn" id="secLogout">Sign out</button></div></div>` : ''}
+      </div>`;
+
+    const sync = () => { $('#pwFields').classList.toggle('hidden', !$('#' + fid(toggle.path)).checked); };
+    $('#' + fid(toggle.path)).onchange = sync; sync();
+
+    $('#secPwSave').onclick = (e) => saveFields(e.target, [toggle, ...pwFields], 'secPwNote', (payload) => {
+      const ui = payload.ui || {}; delete payload.ui;
+      const np = ui.np || '', rp = ui.rp || '';
+      if (np || rp) {
+        if (np !== rp) return 'New password and confirmation do not match.';
+        if (np.length < minPw) return `Password must be at least ${minPw} characters.`;
+        payload.security.newPassword = np;
+      }
+      if (payload.security.webUiPasswordEnabled && !S.cfg.security.webUiPasswordEnabled && !np) return 'Set a new password before enabling this — otherwise you would be locked out.';
+    }).then((r) => { ['ui.np', 'ui.rp'].forEach((p) => { const el = $('#' + fid(p)); if (el) el.value = ''; }); if (r && !r.reloginRequired) render(); });
+    $('#secTlsSave').onclick = (e) => saveFields(e.target, [tlsWeb], 'secTlsNote');
+    const lo = $('#secLogout'); if (lo) lo.onclick = doLogout;
+  },
+});
+
+const infoForm = () => {
+  const d = S.dev || {}, s = S.status || {};
+  return `<div class="form"><div class="formHead"><h3>Device information</h3></div>${infoRows([
+    ['Model', [d.deviceId, d.deviceDesc].filter(Boolean).join(' · ') || '—'], ['Firmware version', d.fwVersion || '—'], ['Hardware version', d.hwVersion || '—'], ['Web UI version', d.webVersion || '—'],
+    ['Hostname', s.hostname || '—'], ['MAC address', s.macAddress || '—'], ['Wi-Fi', s.wifiLinked ? 'Linked' : 'Not linked'], ...(s.info || []),
+  ])}</div>`;
+};
+
+Panel.addPage({ id: 'system', title: 'System', icon: '⚙', tabs: [['info', 'Information'], ['maintenance', 'Maintenance'], ['firmware', 'Firmware']],
+  onStatus(s, b) { if (S.tab.system === 'info') b.innerHTML = infoForm(); },
+  desc: 'Device information, logging, firmware and maintenance operations.',
+  async render(b) {
+    const t = S.tab.system;
+    if (t === 'info') { if (!S.status) await refreshStatus(); b.innerHTML = infoForm(); return; }
+
+    if (t === 'maintenance') {
+      const cfg = await loadConfig();
+      const logF = { path: 'system.logLevel', label: 'Serial console log level', type: 'select', num: true,
+        options: [[0, 'None — nothing at all'], [1, 'Error only'], [2, 'Warning + Error'], [3, 'Info + Warning + Error (default)'], [4, 'Debug — everything, verbose']] };
+      b.innerHTML = `<div class="forms">
+        <div class="form"><div class="formHead"><h3>Logging</h3></div>${fieldHtml(logF, cfg)}<p class="note">Controls what is written to the serial console. Takes effect immediately — no reboot needed.</p>
+          <div class="buttons"><button class="btn primary" id="logSave">${STR.save}</button></div><div class="saveNote" id="logNote"></div></div>
+        <div class="form"><div class="formHead"><h3>Reboot</h3></div><p class="note" style="margin-top:0">Restart without changing the configuration.</p>
+          <div class="buttons"><button class="btn primary" id="mtReboot">Reboot device</button></div></div>
+        <div class="form"><div class="formHead"><h3>Factory reset</h3></div><p class="note" style="margin-top:0">Erase all configuration and restore defaults.</p>
+          <div class="buttons"><button class="btn danger" id="mtFactory">Factory reset</button></div></div>
+      </div>`;
+      $('#logSave').onclick = (e) => saveFields(e.target, [logF], 'logNote');
+      $('#mtReboot').onclick = () => confirmAction('restart');
+      $('#mtFactory').onclick = () => confirmAction('factory');
+      return;
+    }
+
+    // Firmware tab
+    if (!S.status) await refreshStatus();
+    const d = S.dev || {}, s = S.status || {};
+    let ota;
+    if (!s.otaAvailable) ota = '<p class="note" style="margin-top:0">Firmware upload over the web panel is not compiled into this build — flash via USB.</p>';
+    else if (!S.authRequired) ota = '<p class="note" style="margin-top:0">Set a Web UI password on the Security page first — firmware upload is refused while the console is unprotected.</p>';
+    else if (location.protocol === 'https:') ota = '<p class="note" style="margin-top:0">Firmware upload is only available over plain HTTP (it is refused while the HTTPS redirect is active).</p>';
+    else ota = `<input type="file" id="otaFile" accept=".bin" class="hidden"><div class="buttons" style="margin-top:0"><button class="btn" id="otaPick">Upload firmware file…</button></div>
+      <div class="progress hidden" id="otaBar"><div id="otaFill"></div></div><div class="saveNote" id="otaNote"></div>`;
+    b.innerHTML = `<div class="forms"><div class="form"><div class="formHead"><h3>Firmware</h3></div>${infoRows([['Firmware version', d.fwVersion || '—'], ['Hardware version', d.hwVersion || '—'], ['Web UI version', d.webVersion || '—'], ['Device version', d.devVersion || '—']])}</div>
+      <div class="form"><div class="formHead"><h3>Update</h3></div>${ota}</div></div>`;
+    const pick = $('#otaPick');
+    if (pick) {
+      pick.onclick = () => $('#otaFile').click();
+      $('#otaFile').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        modal('Upload firmware', `Upload “${f.name}” (${Math.round(f.size / 1024)} KB) and reboot into it? The device is unreachable for a few seconds afterwards.`, 'Upload', false, async () => {
+          pick.disabled = true; $('#otaBar').classList.remove('hidden'); note('otaNote', 'Uploading — do not close this page or power off the device…');
+          try {
+            await uploadFirmware(f, (p) => { $('#otaFill').style.width = Math.round(p * 100) + '%'; });
+            note('otaNote', 'Update sent — the device is rebooting.', 'ok'); waitForDevice();
+          } catch (err) { note('otaNote', err.message || 'Upload failed.', 'err'); pick.disabled = false; }
+          e.target.value = '';
+        });
+      };
+    }
+  },
+});
+
+function uploadFirmware(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', '/api/system/ota');
+    x.setRequestHeader('X-Panel', '1');
+    if (authToken) x.setRequestHeader('Authorization', 'Bearer ' + authToken);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => { try { const r = JSON.parse(x.responseText); r.ok ? resolve(r.data) : reject(r.error); } catch (e) { reject({ message: 'Invalid response from device.' }); } };
+    x.onerror = () => resolve({ rebooting: true }); // the device reboots mid-response on success — expected
+    const fd = new FormData(); fd.append('firmware', file, file.name);
+    x.send(fd);
+  });
+}
+
+// ---------- Diagnostics / About ----------
+
+function diagHtml() {
+  const s = S.status || {}, kb = (n) => n === undefined ? '—' : Math.round(n / 1024) + ' KB';
+  return `<div class="grid">${metric('Uptime', s.uptimeSec === undefined ? '—' : fmtUptime(s.uptimeSec))}${metric('Free heap', kb(s.freeHeap))}
+    ${metric('Wi-Fi RSSI', s.wifiLinked ? s.wifiRssi + ' dBm' : '—')}${metric('Reset reason', s.resetReason || '—')}${metric('MAC address', s.macAddress || '—')}</div>`;
+}
+
+Panel.addPage({ id: 'diagnostics', title: 'Diagnostics', icon: '⌗',
+  onStatus(s, b) { b.innerHTML = diagHtml(); },
+  desc: 'Live diagnostic information for field service and troubleshooting.',
+  async render(b) { if (!S.status) await refreshStatus(); b.innerHTML = diagHtml(); },
+});
+Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
+  desc: 'Device, firmware and software information.',
+  async render(b) {
+    const d = S.dev || {};
+    let st = S.status;
+    if (!st) { try { st = await refreshStatus(); } catch (e) { st = {}; } }
+    const url = st.hostname ? `http://${st.hostname}.local/` : '';
+    let qrSvg = '';
+    try { if (url && typeof QR !== 'undefined') qrSvg = QR.svg(url, { size: 176 }); } catch (e) { /* QR is optional */ }
+    b.innerHTML = `<div class="forms">
+      <div class="aboutHero" style="grid-column:1/-1"><a href="${esc(d.website || '#')}" target="_blank"><img class="logoImg" src="data:image/png;base64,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" data-logo alt="${esc(d.vendor || '')}"></a><div><b>${esc(d.deviceId || '')} · ${esc(d.deviceDesc || '')}</b>
+      	<small>${esc(d.about || '')}</small></div></div>
+      <div class="form"><h3>Versions</h3>${infoRows([['Firmware', d.fwVersion || '—'], ['Hardware', d.hwVersion || '—'], ['Web UI', d.webVersion || '—'], ['Device', d.devVersion || '—']])}</div>
+      <div class="form"><h3>Device address</h3>${qrSvg
+        ? `<div class="qrBox">${qrSvg}</div><p class="mono qrUrl"><a href="${esc(url)}">${esc(url)}</a></p><p class="note" style="text-align:center">Scan with a phone on the same network to open this console.</p>`
+        : '<p class="muted">Address not available.</p>'}</div>
+      <div class="form"><h3>Support</h3><p class="txt3">All rights reserved © ${new Date().getFullYear()} ${esc(d.vendor || '')}</p>
+      	${d.contact ? `<p><a href="mailto:${esc(d.contact)}?Subject=support%20${encodeURIComponent(d.deviceId || '')}" class="txt3" style="text-decoration:none">${esc(d.contact)}</a></p>` : ''}
+				<a href="mailto:Sh.Nourbakhsh@gmail.com?Subject=SHN%20${encodeURIComponent(d.deviceId || '')}" target="_top" style="text-decoration:none"><p class="txt5"><span>designed by Sh. Nourbakhsh Rad</span></p></a></div>
+    </div>`;
+  },
+});
+
+</script>
+<script>
+/* Live page of the surgical triple timer: clocks, commands and event log. */
+'use strict';
+
+(function () {
+  const STATE = { run: ['Running', 'ok'], pause: ['Paused', 'warn'], stop: ['Stopped', 'info'], idle: ['Ready', 'off'] };
+  let clocks = [];
+  let ticker = 0;
+
+  // H:MM:SS
+  function fmt(ms) {
+    const s = Math.floor(ms / 1000);
+    return Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  // The device reports the time about once per second. Between two reports the
+  // clock of a running timer is advanced locally so the display stays smooth.
+  function setClock(i, t) { clocks[i] = { ms: t.ms, at: performance.now(), run: t.state === 'run' }; }
+  function clockText(i) {
+    const c = clocks[i];
+    return c ? fmt(c.ms + (c.run ? performance.now() - c.at : 0)) : '0:00:00';
+  }
+  function startTicker(el) {
+    clearInterval(ticker);
+    ticker = setInterval(() => {
+      if (!el.isConnected) { clearInterval(ticker); return; }
+      el.querySelectorAll('[data-clock]').forEach((n) => { n.textContent = clockText(Number(n.dataset.clock)); });
+    }, 250);
+  }
+
+  // ---- commands ----------------------------------------------------------
+
+  const CONFIRM = {
+    stop: ['Stop', (who) => `Stop ${who}? Starting again begins from zero.`],
+    reset: ['Reset', (who) => `Clear the value of ${who}?`],
+  };
+
+  function send(id, cmd) {
+    return Panel.action('timer', { id, cmd }).then(
+      () => { toast('Command sent.'); setTimeout(() => refreshStatus().then(refreshView, () => {}), 1200); },
+      (e) => toast(e.message, true));
+  }
+
+  function run(id, cmd) {
+    const c = CONFIRM[cmd];
+    if (!c) { send(id, cmd); return; }
+    const t = S.status && S.status.surgical.timers[id];
+    const who = id < 0 ? 'all timers' : 'timer ' + (t ? t.label : '');
+    modal(c[0] + ' ' + who, c[1](who), c[0], true, () => send(id, cmd));
+  }
+
+  // ---- live tab ----------------------------------------------------------
+
+  const btn = (cmd, label, cls, extra) => `<button class="btn ${cls || ''}" data-cmd="${cmd}" ${extra || ''}>${label}</button>`;
+
+  function drawLive(s, el) {
+    const g = s.surgical;
+    const blocks = g.timers.map((t, i) => `<div class="form" data-i="${i}">
+      <div class="formHead"><h3>Timer ${esc(t.label)}</h3><span data-state></span></div>
+      <div style="background:#000;border-radius:6px;padding:.6rem .8rem"><div data-title></div>
+      <div class="metric" data-clock="${i}" style="font-size:2.4rem">0:00:00</div></div>
+      <p class="note" data-alert></p>
+      <div class="buttons">${btn('start', 'Start', 'primary')}${btn('pause', 'Pause', '', 'data-toggle')}${btn('stop', 'Stop', 'danger')}${btn('reset', 'Reset', 'danger')}</div>
+    </div>`).join('');
+    const all = `<div class="form" data-i="-1">
+      <div class="formHead"><h3>All timers</h3></div>
+      <div class="buttons">${btn('start', 'Start all', 'primary')}${btn('pause', 'Pause / resume all')}${btn('stop', 'Stop all', 'danger')}${btn('reset', 'Reset all', 'danger')}</div>
+    </div>`;
+    el.innerHTML = `<style>.stRoot .btn[data-cmd], .stRoot .btn[data-cmd]:hover { border-color: var(--pb); }
+        .stRoot .btn[data-cmd] { font-size: 13px; }
+        .stRoot .form:not([data-i="-1"]) .buttons { flex-wrap: nowrap; }
+        .stRoot .form:not([data-i="-1"]) .btn { flex: 1; padding: 8px 4px; min-width: 0; }</style>
+      <div class="stRoot"><div data-notice></div><div class="forms">${blocks}</div>${all}</div>`;
+    el.querySelectorAll('[data-cmd]').forEach((b) => {
+      b.onclick = () => run(Number(b.closest('[data-i]').dataset.i), b.dataset.cmd);
+    });
+    updateLive(s, el);
+    startTicker(el);
+  }
+
+  function updateLive(s, el) {
+    const g = s.surgical;
+    const notice = [];
+    if (!g.remote) notice.push('Remote control is disabled on the Setup page. Timers can only be controlled with the keypad.');
+    if (g.health !== 'ok') notice.push('System: ' + esc(g.healthText));
+    el.querySelector('[data-notice]').innerHTML = notice.length ? callout(notice.join('<br>')) : '';
+
+    g.timers.forEach((t, i) => {
+      setClock(i, t);
+      const box = el.querySelector(`[data-i="${i}"]`);
+      const st = STATE[t.state] || STATE.idle;
+      const title = box.querySelector('[data-title]');
+      title.textContent = t.name;
+      title.style.color = g.look.title[i];
+      box.querySelector('[data-clock]').style.color = g.look.value[i];
+      box.querySelector('[data-state]').innerHTML = badge(st[0], st[1]);
+      box.querySelector('[data-alert]').textContent = t.alertMin ? 'Alert every ' + t.alertMin + ' min' : 'No periodic alert';
+      const set = (cmd) => box.querySelector(`[data-cmd="${cmd}"]`);
+      const toggle = box.querySelector('[data-toggle]');
+      toggle.dataset.cmd = t.state === 'pause' ? 'resume' : 'pause';
+      toggle.textContent = t.state === 'pause' ? 'Resume' : 'Pause';
+      set('start').disabled = !g.remote || !(t.state === 'idle' || t.state === 'stop');
+      toggle.disabled = !g.remote || !(t.state === 'run' || t.state === 'pause');
+      set('stop').disabled = !g.remote || !(t.state === 'run' || t.state === 'pause');
+      set('reset').disabled = !g.remote || t.state === 'idle';
+    });
+    el.querySelectorAll('[data-i="-1"] [data-cmd]').forEach((b) => { b.disabled = !g.remote; });
+  }
+
+  // ---- log tab -----------------------------------------------------------
+
+  function drawLog(s, el) {
+    const ev = s.surgical.events;
+    el.innerHTML = `<div class="form">${ev.length
+      ? infoRows(ev)
+      : '<p class="note">No events yet.</p>'}
+      <p class="note">Newest first. "up" marks device uptime, used while the clock is not set.</p>
+      <div class="buttons"><button class="btn danger" id="clearLog">Clear log</button></div></div>`;
+    $('#clearLog').onclick = () => modal('Clear log', 'Delete all logged events?', 'Clear', true,
+      () => Panel.action('clear_log').then(() => toast('Log cleared.'), (e) => toast(e.message, true)));
+  }
+
+  // ---- page --------------------------------------------------------------
+
+  let view = null;   // { el } of the page that is currently shown
+  function refreshView(s) { if (view && view.el.isConnected && s) draw(s, view.el, false); }
+
+  function draw(s, el, fresh) {
+    if (!s || !s.surgical) return;
+    if (S.tab.surgical === 'log') { drawLog(s, el); return; }
+    if (fresh || !el.querySelector('.stRoot')) drawLive(s, el);
+    else updateLive(s, el);
+  }
+
+  Panel.addPage({ id: 'surgical', title: 'Timers', icon: '\u25F7', desc: 'Live timers and event log.',
+    tabs: [['live', 'Live'], ['log', 'Log']],
+    async render(el) { view = { el }; draw(S.status || await refreshStatus(), el, true); },
+    onStatus(s, el) { view = { el }; draw(s, el, false); },
+  }, 'network');
+})();
+
+</script>
+<script>
+/* "Clock & Colors" page. Inputs are filled once per visit, so status updates
+   never overwrite what is being edited. */
+'use strict';
+
+(function () {
+  const ZONES = [['Tehran', '<+0330>-3:30'], ['UTC', 'UTC0'], ['Dubai', '<+04>-4'], ['Istanbul', '<+03>-3'],
+    ['London', 'GMT0BST,M3.5.0/1,M10.5.0'], ['Central Europe', 'CET-1CEST,M3.5.0,M10.5.0/3'],
+    ['US Eastern', 'EST5EDT,M3.2.0,M11.1.0']];
+
+  const color = (id, label, v) => `<div class="field"><label for="${id}">${label}</label><div class="ctl">
+    <input type="color" id="${id}" value="${esc(v)}" style="width:100%;height:2.4rem"></div></div>`;
+  const field = (id, label, control) => `<div class="field"><label for="${id}">${label}</label><div class="ctl">${control}</div></div>`;
+  const now = (c) => c.date + '  ' + c.time + '  (source: ' + c.source + (c.rtc ? ', DS3231 found' : ', no DS3231') + ')';
+
+  // Same layout as the TFT, so colors and calendar can be checked before saving.
+  function dateText(c, jalali) {
+    if (jalali === (S.status || {}).surgical?.look.jalali) return c.date;
+    const p = new Intl.DateTimeFormat(jalali ? 'en-US-u-ca-persian' : 'en-US', { year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date());
+    const get = (type) => p.find((x) => x.type === type).value;
+    return get('year') + '/' + get('month') + '/' + get('day');
+  }
+
+  function drawScreen(g) {
+    const rows = g.timers.map((t, i) => `<div style="margin-top:.5rem">
+      <div style="color:${esc($('#ckT' + i).value)};font-size:1rem">${esc(t.name)}</div>
+      <div style="color:${esc($('#ckV' + i).value)};font-size:2rem;line-height:1.1">${esc(t.text)}</div></div>`).join('');
+    $('#ckScreen').innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:.3rem">
+      <span style="color:${esc($('#ckDate').value)}">${esc(dateText(g.clock, Number($('#ckCal').value)))}</span>
+      <span style="color:${esc($('#ckTime').value)}">${esc(g.clock.time)}</span></div>${rows}`;
+  }
+
+  const HOST = /^[A-Za-z0-9.-]{0,39}$/;
+  const ago = (s) => s < 0 ? 'not yet (needs the router connection)' : s < 90 ? s + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago';
+  const ntpNow = (c) => 'Last sync: ' + ago(c.ntpAgo);
+
+  const send = (name, body, done) => Panel.action(name, body).then(
+    () => { toast(done); setTimeout(() => refreshStatus().catch(() => {}), 1200); },
+    (e) => toast(e.message, true));
+
+  function draw(s, el) {
+    const g = s.surgical;
+    const L = g.look;
+    el.innerHTML = `<div class="ckRoot"><div class="form"><div class="formHead"><h3>Display preview</h3></div>
+      <div id="ckScreen" style="background:#000;font-family:monospace;padding:.8rem;border-radius:6px;max-width:20rem;margin:auto"></div>
+      <p class="note">Shows unsaved choices. Press Save to apply them to the device.</p></div><div class="forms">
+      <div class="form"><div class="formHead"><h3>Clock</h3></div>
+        <p class="note" id="ckNow"></p>
+        <div class="buttons"><button class="btn primary" id="ckSync">Use this browser's time</button></div>
+        ${field('ckSet', 'Set manually (Gregorian, device time zone)', '<input type="datetime-local" id="ckSet">')}
+        <div class="buttons"><button class="btn" id="ckManual">Set clock</button></div></div>
+      <div class="form"><div class="formHead"><h3>Date and time zone</h3></div>
+        ${field('ckCal', 'Calendar', `<select id="ckCal"><option value="0">Gregorian</option><option value="1">Jalali</option></select>`)}
+        ${field('ckZone', 'Time zone preset', `<select id="ckZone"><option value="">Custom</option>${ZONES.map(([n, v]) => `<option value="${esc(v)}">${n}</option>`).join('')}</select>`)}
+        ${field('ckTz', 'POSIX TZ string', `<input type="text" id="ckTz" maxlength="47" value="${esc(L.tz)}">`)}</div>
+      <div class="form"><div class="formHead"><h3>Time synchronization (NTP)</h3></div>
+        ${field('ckNtpOn', 'NTP', `<select id="ckNtpOn"><option value="1">Enabled</option><option value="0">Disabled</option></select>`)}
+        ${field('ckNtp1', 'Server 1 (name or IPv4)', `<input type="text" id="ckNtp1" placeholder="pool.ntp.org or 192.168.1.10" maxlength="39" value="${esc(L.ntp.server1)}" autocomplete="off">`)}
+        ${field('ckNtp2', 'Server 2 (optional)', `<input type="text" id="ckNtp2" placeholder="name or IPv4" maxlength="39" value="${esc(L.ntp.server2)}" autocomplete="off">`)}
+        ${field('ckNtpMin', 'Interval (minutes)', `<input type="number" id="ckNtpMin" min="1" max="1440" value="${esc(L.ntp.minutes)}">`)}
+        <p class="note" id="ckNtpNow"></p>
+        <p class="note">NTP works only while the device is connected to a router with internet. The DS3231 keeps the time in between.</p>
+        <div class="buttons"><button class="btn" id="ckNtpSync">Sync now</button></div></div>
+      ${g.timers.map((t, i) => `<div class="form"><div class="formHead"><h3>Timer ${esc(t.label)} colors</h3></div>
+        ${color('ckT' + i, 'Title', L.title[i])}${color('ckV' + i, 'Value', L.value[i])}</div>`).join('')}
+      <div class="form"><div class="formHead"><h3>Date and time colors</h3></div>
+        ${color('ckDate', 'Date', L.date)}${color('ckTime', 'Time', L.time)}
+        <p class="note">Colors apply to the TFT and this panel. The OLED is monochrome. The TFT background is black.</p></div>
+    </div><div class="buttons"><button class="btn primary" id="ckSave">Save</button></div></div>`;
+
+    $('#ckNow').textContent = now(g.clock);
+    $('#ckNtpOn').value = L.ntp.enabled ? '1' : '0';
+    $('#ckNtpNow').textContent = ntpNow(g.clock);
+    $('#ckNtpSync').onclick = () => send('clock', { syncNow: true }, 'Sync requested.');
+    $('#ckCal').value = String(L.jalali);
+    $('#ckZone').value = ZONES.some(([, v]) => v === L.tz) ? L.tz : '';
+    drawScreen(g);
+    el.querySelectorAll('input[type=color], #ckCal').forEach((n) => { n.oninput = () => drawScreen(S.status.surgical); });
+    $('#ckZone').onchange = (e) => { if (e.target.value) $('#ckTz').value = e.target.value; };
+    $('#ckTz').oninput = () => { $('#ckZone').value = ''; };
+    $('#ckSync').onclick = () => send('clock', { epoch: Math.floor(Date.now() / 1000) }, 'Clock sent.');
+    $('#ckManual').onclick = () => {
+      const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/.exec($('#ckSet').value);
+      if (!m) { toast('Pick a date and time first.', true); return; }
+      const [y, mo, d, h, mi] = m.slice(1).map(Number);
+      send('clock', { y, mo, d, h, mi }, 'Clock sent.');
+    };
+    $('#ckSave').onclick = () => {
+      const s1 = $('#ckNtp1').value.trim(), s2 = $('#ckNtp2').value.trim(), min = Number($('#ckNtpMin').value);
+      if (!HOST.test(s1) || !HOST.test(s2)) { toast('NTP server: a host name or an IPv4 address.', true); return; }
+      if ($('#ckNtpOn').value === '1' && !s1 && !s2) { toast('Enter at least one NTP server, or disable NTP.', true); return; }
+      if (!Number.isInteger(min) || min < 1 || min > 1440) { toast('NTP interval must be 1-1440 minutes.', true); return; }
+      save();
+    };
+    const save = () => send('look', {
+      jalali: Number($('#ckCal').value), tz: $('#ckTz').value.trim(),
+      title: g.timers.map((t, i) => $('#ckT' + i).value), value: g.timers.map((t, i) => $('#ckV' + i).value),
+      date: $('#ckDate').value, time: $('#ckTime').value,
+      ntp: { enabled: $('#ckNtpOn').value === '1', server1: $('#ckNtp1').value.trim(), server2: $('#ckNtp2').value.trim(), minutes: Number($('#ckNtpMin').value) },
+    }, 'Saved.');
+  }
+
+  Panel.addPage({ id: 'clock', title: 'Clock & Colors', icon: '\u25D4', desc: 'Clock, calendar, time zone and colors.',
+    async render(el) { const s = S.status || await refreshStatus(); if (s && s.surgical) draw(s, el); },
+    onStatus(s, el) {
+      if (!s || !s.surgical) return;
+      if (!el.querySelector('.ckRoot')) draw(s, el);
+      else { $('#ckNow').textContent = now(s.surgical.clock); $('#ckNtpNow').textContent = ntpNow(s.surgical.clock); drawScreen(s.surgical); }
+    },
+  }, 'network');
+})();
+
+</script>
+<script>
+/* Settings pages of the surgical triple timer (field descriptors only). */
+'use strict';
+
+(function () {
+  const fields = [];
+  ['A', 'B', 'C'].forEach((letter) => {
+    const key = 'timer' + letter;
+    fields.push(
+      { path: key + '.name', label: 'Timer ' + letter + ' - name', type: 'text', required: true, maxLen: 20 },
+      { path: key + '.alertMin', label: 'Timer ' + letter + ' - alert every', type: 'number', min: 0, max: 720, unit: 'min',
+        hint: '0 = no periodic alert.' },
+      { path: key + '.beeps', label: 'Timer ' + letter + ' - alert beeps', type: 'number', min: 1, max: 5 });
+  });
+  fields.push(
+    { path: 'ui.sound', label: 'Sound', type: 'toggle', hint: 'Start-up default. Key 9 mutes until the next reboot.' },
+    { path: 'ui.remote', label: 'Allow control from the web panel', type: 'toggle',
+      hint: 'When off, timers can only be started, stopped and reset with the keypad.' },
+    { path: 'ui.brightness', label: 'LED brightness', type: 'number', min: 10, max: 255 },
+    { path: 'ui.alertLedSec', label: 'Alert LED time', type: 'number', min: 1, max: 60, unit: 's' },
+    { path: 'ui.stopHoldMs', label: 'Hold to stop', type: 'number', min: 300, max: 3000, unit: 'ms' },
+    { path: 'ui.resetHoldMs', label: 'Hold to reset', type: 'number', min: 800, max: 4000, unit: 'ms',
+      hint: 'At least 300 ms longer than the stop hold time.' });
+
+  Panel.formPage({ id: 'setup', title: 'Setup', icon: '\u2699', desc: 'Timer names, alerts, sound, LEDs and keypad.', fields }, 'security');
+})();
+
+Panel.formPage({ id: 'device', title: 'Device', icon: '\u25A3', desc: 'Changes here restart the device.',
+  fields: [
+    { path: 'device.name', label: 'Host name', type: 'text', required: true, maxLen: 31,
+      validate: (v) => (/^[A-Za-z0-9-]+$/.test(v) ? '' : "Letters, digits and '-' only.") },
+    { path: 'device.apMinutes', label: 'Access point stays on for', type: 'number', min: 0, max: 60, unit: 'min',
+      hint: '0 = always on. After a restart or a press of the BOOT button.' },
+    { path: 'device.apPassword', label: 'Access point password', type: 'password', placeholder: 'Unchanged',
+      validate: (v) => (v && (v.length < 8 || v.length > 63) ? '8 to 63 characters.' : '') },
+  ] }, 'security');
+
+</script>
+</body>
+</html>

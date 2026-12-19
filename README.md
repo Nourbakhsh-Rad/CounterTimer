@@ -81,8 +81,9 @@ More examples are in the [`examples`](examples) folder:
 | `DebateTimer-DualDisplayMode` | presets, alert levels, overtime, settings menu | ESP32 + hardware below |
 | `SurgicalTripleTimer` | three independent timers, per-timer and global keys, status LEDs | ESP32 + hardware below |
 | `SurgicalTripleTimer_WebPanel` | the same, plus a web panel: live clocks, remote control, settings, event log | ESP32 + hardware below |
+| `SurgicalTripleTimer_Advanced` | the web panel version plus DS3231, ILI9341, Jalali date and colours | ESP32 / ESP32-S3 |
 
-The last three are complete applications built on the ESP32 background
+The last four are complete applications built on the ESP32 background
 dispatch. They need an SSD1306 128x64 I2C OLED, four WS2812B LEDs, a 4-bit
 binary keypad (10 keys) and an active buzzer, and these libraries:
 [Adafruit GFX](https://github.com/adafruit/Adafruit-GFX-Library),

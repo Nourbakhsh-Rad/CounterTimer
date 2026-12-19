@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- `SurgicalTripleTimer_Advanced` example: optional OLED, ILI9341 and DS3231,
+  NTP and browser clock setting, Gregorian or Jalali date, configurable colours,
+  own control task, timer restore after a restart, temporary access point.
+- `CounterTimer::restore(state, elapsedUs)`: puts a stopped timer into a given
+  state and value, for example after a restart.
+
 ## [2.0.0]
 
 Complete redesign of the former `ESP32CounterTimer` 1.0.0. The API is **not**

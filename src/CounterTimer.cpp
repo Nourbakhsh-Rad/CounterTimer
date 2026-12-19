@@ -349,6 +349,24 @@ void CounterTimer::reset() {
     scheduleNext();
 }
 
+bool CounterTimer::restore(State state, uint64_t elapsedUs) {
+    const uint64_t now = m_backend->nowUs();
+    {
+        Guard guard;
+        if (m_state != State::Stopped) return false;
+
+        m_baseUs = elapsedUs;
+        m_stampUs = now;
+        m_finished = false;
+        clearLapsLocked();
+        armAllLocked(elapsedUs);
+        m_state = state;
+        ++m_version;
+    }
+    scheduleNext();
+    return true;
+}
+
 bool CounterTimer::lap() {
     const uint64_t now = m_backend->nowUs();
     Guard guard;

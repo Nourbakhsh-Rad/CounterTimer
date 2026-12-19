@@ -59,6 +59,31 @@ static void resetHits() { memset(g_hits, 0, sizeof(g_hits)); }
 
 // -------------------------------------------------------------- tests ---
 
+static void test_restore() {
+    FakeBackend be;
+    CounterTimer t(CounterTimer::Mode::CountUp, CounterTimer::Precision::Seconds);
+    t.setBackend(&be);
+    resetHits();
+    t.every(2000, hit0);
+
+    CHECK(t.restore(CounterTimer::State::Running, 5000ULL * 1000ULL));
+    CHECK(t.isRunning());
+    CHECK_EQ(t.elapsedMs(), 5000u);
+    be.advanceMs(900);
+    CHECK_EQ(t.update(), 0);          // the 4 s event is behind the restored value
+    be.advanceMs(100);                // 6 s
+    CHECK_EQ(t.update(), 1);
+    CHECK_EQ(g_hits[0], 1);
+    CHECK(!t.restore(CounterTimer::State::Paused, 1000));   // only while stopped
+
+    t.stop();
+    t.reset();
+    CHECK(t.restore(CounterTimer::State::Paused, 3000ULL * 1000ULL));
+    be.advanceMs(10000);
+    CHECK(t.isPaused());
+    CHECK_EQ(t.elapsedMs(), 3000u);
+}
+
 static void test_stopwatch_pause_resume() {
     FakeBackend be;
     CounterTimer t(CounterTimer::Mode::CountUp, CounterTimer::Precision::Tenths);
@@ -579,6 +604,7 @@ static void test_polled_default_backend() {
 int main() {
     printf("CounterTimer %s host tests\n", CounterTimer::version());
     RUN(test_stopwatch_pause_resume);
+    RUN(test_restore);
     RUN(test_countdown_finish);
     RUN(test_countup_limit);
     RUN(test_events_elapsed_and_remaining);
