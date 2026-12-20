@@ -43,7 +43,7 @@
 
   window.MOCK = {
     auth: false,
-    device: { deviceId: 'STT', deviceName: 'Surgical Triple Timer', deviceDesc: 'Offline preview', about: 'Offline preview.', fwVersion: '1.0.0', hwVersion: '1.0',
+    device: { deviceId: 'STT', deviceName: 'Surgical Triple Timer', deviceDesc: 'Offline preview', about: 'Offline preview.', vendor: 'SHN', designer: 'Sh. Nourbakhsh Rad', designerContact: 'Sh.Nourbakhsh@gmail.com', fwVersion: '1.0.0', hwVersion: '1.0',
       webVersion: '1.0.0', devVersion: '1.0', hasEthernet: false, minPassword: 6, secrets: ['network.wifiPass', 'device.apPassword'] },
     config,
     get status() {

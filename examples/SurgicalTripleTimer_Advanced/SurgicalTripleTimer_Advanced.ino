@@ -944,6 +944,10 @@ void setup() {
   info.deviceDesc = "Three independent surgical timers";
   info.vendor = "SHN";
   info.about = "Three independent timers with keypad, OLED, LED status and web panel.";
+  info.designer = "Sh. Nourbakhsh Rad";
+  info.designerContact = "Sh.Nourbakhsh@gmail.com";
+  // Not set yet: info.website (link on the logos) and info.contact (support e-mail on About).
+  panel.setDefaultPassword("12345678");   // first sign-in must replace it
   panel.begin(info);
 
   JsonDocument cfg;

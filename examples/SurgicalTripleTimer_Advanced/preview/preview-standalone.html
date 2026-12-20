@@ -44,7 +44,7 @@ a:hover { text-decoration: underline; }
 #boot img { width: 56px; height: 56px; animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .35; transform: scale(.94); } }
 
-#login-screen { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px;
+#login-screen, #pw-screen { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px;
   background: radial-gradient(1200px 500px at 50% -10%, var(--glow), transparent 70%), var(--bg); }
 .loginCard { width: 340px; max-width: 100%; border: 1px solid var(--b); border-radius: 14px; overflow: hidden; background: var(--s); box-shadow: 0 10px 40px #0003; }
 .loginTop { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 20px 20px; background: var(--chrome); border-bottom: 3px solid var(--pb); }
@@ -257,6 +257,24 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
      flashes the login form. -->
 <div id="boot"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAByUlEQVR4nO1bW47DMAj0VnuAHnGP1iP2BtuvSJVbOzxmACnMbxsYxtjGDhmj0WhcGT+Rzp5/41/63/sjhhvViSbgM7AEoRhFBj4DLQTUGDPwGSghIEYiA5/hFeLmJZAZPMK/S4Ds4A94eJjSp0rg36CdEmoBvMFLCEb4OKASwErMs1Cxff5ajKNJSGywpp2YYJUyFs1DtAtUCV5rX8IbtiBFHV7egeDmLoTOHDCB8LsVoPJ+r8EuDncGZI0+yv9SAMnoZwd/wFNcUeuAFXbiRov61Rlr9NnbqYU3ZBeQQLugRi3AJgG0o2MNRvucJWvoGeAdSXYmfAiAdIiyxeSkzoAqW98KWn60KYBOXdZUCNsFqqIFyCaQjRYgm0A2WgCWYXS9wKo/1AJUvyXS8vsQAKk0yhaTE30N8JJnl94mASKOqZbnLNMzbBfQBpPeJMW8FGXcCVr5plyKVjpSL6dAxHt8FDzZ2j1Cux8rpaoH9JejWVmA8Csa4Ur9AWNg+YgyAN2U4AF6MKiVFjIbWL6pdcBBOqNLTIruE7Q4yN77d6B3ir6jkhDWaeaqA6oUSh4el+8R6i9GEEZmXPaboRmX/WpshWpnikajMV5XntMX+QWvcgAAAABJRU5ErkJggg==" alt="Loading..."></div>
 
+<!-- First sign-in with the default password: choose a new one. Shown only when the firmware calls setDefaultPassword(). -->
+<div id="pw-screen" class="hidden">
+  <div class="loginCard">
+    <div class="loginTop">
+      <a data-site target="_blank"><img class="logoImg" src="data:image/png;base64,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" data-logo alt=""></a>
+      <div class="prod"><b data-dev="nameUpper">—</b><small data-dev="desc"></small></div>
+    </div>
+    <div class="loginBody">
+      <h3>Set a new password</h3>
+      <p class="note" style="margin-top:0">This device still uses the default password. Choose a new one to continue.</p>
+      <div class="field"><label for="pw-new">New password</label><div class="ctl pw"><input id="pw-new" type="password" autocomplete="new-password"><button type="button" class="pwBtn" data-for="pw-new" aria-label="Show password">👁</button></div></div>
+      <div class="field"><label for="pw-new2">Repeat password</label><div class="ctl pw"><input id="pw-new2" type="password" autocomplete="new-password"><button type="button" class="pwBtn" data-for="pw-new2" aria-label="Show password">👁</button></div></div>
+      <div class="fieldError" id="pw-err" role="alert"></div>
+      <div class="buttons"><button class="btn primary" id="pw-btn" style="width:100%">Save password</button></div>
+    </div>
+  </div>
+</div>
+
 <!-- Sign-in screen. Product name is filled from the public GET /api/device. -->
 <div id="login-screen" class="hidden">
   <div class="loginCard">
@@ -267,7 +285,7 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
     <div class="loginBody">
       <h3>Sign in</h3>
       <div class="field"><label for="login-user">Username</label><div class="ctl"><input id="login-user" type="text" autocomplete="username"></div></div>
-      <div class="field"><label for="login-pass">Password</label><div class="ctl"><input id="login-pass" type="password" autocomplete="current-password"></div></div>
+      <div class="field"><label for="login-pass">Password</label><div class="ctl pw"><input id="login-pass" type="password" autocomplete="current-password"><button type="button" class="pwBtn" data-for="login-pass" aria-label="Show password">👁</button></div></div>
       <div class="fieldError" id="login-err" role="alert"></div>
       <div class="buttons"><button class="btn primary" id="login-btn" style="width:100%">Sign in</button></div>
     </div>
@@ -358,7 +376,7 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
 
   window.MOCK = {
     auth: false,
-    device: { deviceId: 'STT', deviceName: 'Surgical Triple Timer', deviceDesc: 'Offline preview', about: 'Offline preview.', fwVersion: '1.0.0', hwVersion: '1.0',
+    device: { deviceId: 'STT', deviceName: 'Surgical Triple Timer', deviceDesc: 'Offline preview', about: 'Offline preview.', vendor: 'SHN', designer: 'Sh. Nourbakhsh Rad', designerContact: 'Sh.Nourbakhsh@gmail.com', fwVersion: '1.0.0', hwVersion: '1.0',
       webVersion: '1.0.0', devVersion: '1.0', hasEthernet: false, minPassword: 6, secrets: ['network.wifiPass', 'device.apPassword'] },
     config,
     get status() {
@@ -389,6 +407,8 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
   const M = window.MOCK;
   const realFetch = window.fetch.bind(window);
   const reply = (data) => Promise.resolve(new Response(JSON.stringify({ ok: true, data }), { headers: { 'Content-Type': 'application/json' } }));
+  const fail = (status, code, message) => Promise.resolve(new Response(JSON.stringify({ ok: false, error: { code, message } }), { status, headers: { 'Content-Type': 'application/json' } }));
+  let failures = 0, lockedUntil = 0;
   const copy = (v) => reply(JSON.parse(JSON.stringify(v)));
   const merge = (t, s) => { for (const k in s) { if (s[k] && typeof s[k] === 'object') merge(t[k] = t[k] || {}, s[k]); else t[k] = s[k]; } };
 
@@ -399,11 +419,32 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
     if (path === '/api/status') return copy(M.status);
     if (path === '/api/network/wifi-scan') return copy(M.scan || []);
     if (path === '/api/auth/status') return reply({ authRequired: !!M.auth, authenticated: !M.auth });
-    if (path === '/api/auth/login') return reply({ token: 'preview', expiresInSec: 1800 });
+    if (path === '/api/auth/login') {
+      // Like the device: user name and password are checked, five failures lock sign-in for 30 s.
+      if (!M.auth) return reply({ token: '', authRequired: false });
+      const left = Math.ceil((lockedUntil - Date.now()) / 1000);
+      if (left > 0) return fail(429, 'LOCKED', 'Too many attempts. Try again in ' + left + ' s.');
+      const body = JSON.parse((opts && opts.body) || '{}');
+      if (body.username === (M.username || 'admin') && body.password === M.password) {
+        failures = 0;
+        return reply({ token: 'preview', expiresInSec: 1800, authRequired: true, mustChange: !!M.mustChange });
+      }
+      if (++failures >= 5) { failures = 0; lockedUntil = Date.now() + 30000; }
+      return fail(401, 'INVALID_CREDENTIALS', 'Invalid username or password.');
+    }
+    const token = opts && opts.headers && /^Bearer /.test(opts.headers.Authorization || '');
+    if (M.auth && !token) return fail(401, 'UNAUTHENTICATED', 'Session expired or invalid.');
+    // M.mustChange mimics a device that still has its default password.
+    if (M.mustChange && !(post && path === '/api/config')) return fail(403, 'PASSWORD_CHANGE_REQUIRED', 'Change the default password first.');
     if (path === '/api/config') {
       if (!post) return copy(M.config);
       const body = JSON.parse(opts.body);
       console.log('[preview] POST config', body);
+      const np = body.security && body.security.newPassword;
+      if (np === '12345678') return fail(400, 'INVALID_VALUE', 'Choose a password different from the default one.');
+      if (np && np.length < 6) return fail(400, 'INVALID_VALUE', 'Password is too short.');
+      if (M.mustChange && !np) return fail(403, 'PASSWORD_CHANGE_REQUIRED', 'Change the default password first.');
+      if (np) { M.mustChange = false; M.password = np; M.auth = true; return reply({ rebootRequired: false, reloginRequired: true }); }
       merge(M.config, body);
       return reply({ rebootRequired: !!(body.network || body.device), reloginRequired: false });
     }
@@ -427,7 +468,9 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
     const theme = (t) => () => { S.theme = t; applyTheme(); };
     btn('Day', theme('light'));
     btn('Night', theme('dark'));
-    btn('Login', () => showLogin());
+    // Sign-in is checked like on the device. Preview passwords are shown on the sign-in screen.
+    btn('Login', () => { M.auth = true; M.mustChange = false; M.password = M.password && M.password !== '12345678' ? M.password : 'preview123'; S.authRequired = true; showLogin('Preview password: ' + M.password); });
+    btn('First use', () => { M.auth = true; M.mustChange = true; M.password = '12345678'; S.authRequired = true; showLogin('Default password: 12345678'); });
     NAV.forEach((n) => btn(n.t, () => { showApp(); S.page = n.id; render(); }));
     btn('✕', () => bar.remove());
     document.body.appendChild(bar);
@@ -1027,6 +1070,8 @@ function hideBoot() { const b = $('#boot'); if (b) b.remove(); }
 function showLogin(msg) {
   stopPolling();
   hideBoot();
+  hidePasswords();
+  $('#pw-screen').classList.add('hidden');
   authToken = null;
   hideBanner();
   $('#appRoot').classList.add('hidden');
@@ -1038,6 +1083,7 @@ function showLogin(msg) {
 }
 function showApp() {
   hideBoot();
+  $('#pw-screen').classList.add('hidden');
   const net = NAV.find((n) => n.id === 'network');
   if (net && !(S.dev && S.dev.hasEthernet)) { net.tabs = [['wifi', 'Wi-Fi']]; S.tab.network = 'wifi'; }
   $('#login-screen').classList.add('hidden');
@@ -1057,8 +1103,36 @@ async function doLogin() {
     const d = await api.post('/api/auth/login', { username: user, password: pass }, true);
     authToken = d.token || null; S.sessionSec = d.expiresInSec;
     localStorage.lastUser = user;
-    showApp();
+    if (d.mustChange) showPasswordChange(); else showApp();
   } catch (e) { err.textContent = e.message || 'Login failed.'; $('#login-pass').value = ''; }
+  clearBusy(btn);
+}
+
+// Default password still in use: nothing else works until it is replaced.
+function showPasswordChange() {
+  stopPolling();
+  hideBoot();
+  hidePasswords();
+  hideBanner();
+  $('#appRoot').classList.add('hidden');
+  $('#login-screen').classList.add('hidden');
+  $('#pw-screen').classList.remove('hidden');
+  $('#pw-new').value = '';
+  $('#pw-new2').value = '';
+  $('#pw-err').textContent = '';
+  $('#pw-new').focus();
+}
+async function doPasswordChange() {
+  const a = $('#pw-new').value, b = $('#pw-new2').value, err = $('#pw-err'), btn = $('#pw-btn');
+  const min = (S.dev && S.dev.minPassword) || 6;
+  err.textContent = '';
+  if (a.length < min) { err.textContent = `Use at least ${min} characters.`; return; }
+  if (a !== b) { err.textContent = 'The two passwords do not match.'; return; }
+  setBusy(btn, 'Saving…');
+  try {
+    await api.post('/api/config', { security: { newPassword: a } }, true);
+    showLogin('Password changed. Sign in with the new password.');
+  } catch (e) { err.textContent = e.message || 'Failed to save settings.'; }
   clearBusy(btn);
 }
 async function doLogout() {
@@ -1069,6 +1143,8 @@ async function doLogout() {
 // ---------- Wiring ----------
 
 $('#login-btn').onclick = doLogin;
+$('#pw-btn').onclick = doPasswordChange;
+$('#pw-new2').addEventListener('keydown', (e) => { if (e.key === 'Enter') doPasswordChange(); });
 $('#login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
 document.querySelectorAll('.action').forEach((x) => { x.onclick = () => { const a = x.dataset.action; closeMenu(); a === 'logout' ? doLogout() : confirmAction(a); }; });
 $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
@@ -1086,6 +1162,9 @@ document.addEventListener('DOMContentLoaded', async function init() {
     if (!a.authRequired || a.authenticated) showApp(); else showLogin(a.lockoutSec ? `Too many attempts. Try again in ${a.lockoutSec} s.` : '');
   } catch (e) { showLogin(e.message || STR.unreachable); }
 });
+
+// The sign-in screens are outside the field renderer, so they reset the reveal state here.
+function hidePasswords() { ['login-pass', 'pw-new', 'pw-new2'].forEach((id) => { $('#' + id).type = 'password'; }); }
 
 </script>
 <script>
@@ -1365,7 +1444,7 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
         : '<p class="muted">Address not available.</p>'}</div>
       <div class="form"><h3>Support</h3><p class="txt3">All rights reserved © ${new Date().getFullYear()} ${esc(d.vendor || '')}</p>
       	${d.contact ? `<p><a href="mailto:${esc(d.contact)}?Subject=support%20${encodeURIComponent(d.deviceId || '')}" class="txt3" style="text-decoration:none">${esc(d.contact)}</a></p>` : ''}
-				<a href="mailto:Sh.Nourbakhsh@gmail.com?Subject=SHN%20${encodeURIComponent(d.deviceId || '')}" target="_top" style="text-decoration:none"><p class="txt5"><span>designed by Sh. Nourbakhsh Rad</span></p></a></div>
+				${d.designer ? (d.designerContact ? `<a href="mailto:${esc(d.designerContact)}?Subject=${encodeURIComponent(d.vendor || '')}%20${encodeURIComponent(d.deviceId || '')}" target="_top" style="text-decoration:none"><p class="txt5"><span>designed by ${esc(d.designer)}</span></p></a>` : `<p class="txt5"><span>designed by ${esc(d.designer)}</span></p>`) : ''}</div>
     </div>`;
   },
 });

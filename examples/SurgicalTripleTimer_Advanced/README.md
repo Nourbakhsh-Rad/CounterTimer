@@ -93,6 +93,25 @@ Power the DS3231 and OLED from 3.3 V so the I2C pull-ups stay at 3.3 V.
 
 Hold times are set in the panel (Setup).
 
+## Device information and links
+
+Names, links and credits of the web panel are set in one place: the `PanelInfo`
+block in `SurgicalTripleTimer_Advanced.ino` (search for `PanelInfo info`).
+
+| Field | Shown in |
+|---|---|
+| `deviceId`, `deviceName`, `deviceDesc` | header, sign-in screen, About |
+| `vendor` | About and footer line (`All rights reserved © year vendor`) |
+| `website` | link on every logo (no link while empty) |
+| `contact` | support e-mail on About (hidden while empty) |
+| `about` | description on About |
+| `designer`, `designerContact` | `designed by ...` line on About, linked to the e-mail address (defaults come from SHN_WebPanel; `designer = ""` hides the line) |
+| `fwVersion`, `hwVersion`, `webVersion`, `devVersion` | About and System |
+
+Logos: `data/logo.png`, `data/logo-day.png` (light theme) and `data/icon.png`.
+Page texts of this example are in `data/surgical.js` and `data/clockpage.js`;
+the generic pages are in `data/panel-pages.js` (shared with SHN_WebPanel).
+
 ## Libraries
 
 Adafruit GFX, Adafruit SSD1306, Adafruit ILI9341, Adafruit NeoPixel,
@@ -107,15 +126,21 @@ CounterTimer. Arduino-ESP32 core 3.x.
 1. Upload the `data` folder to LittleFS, then upload the sketch.
 2. Join Wi-Fi `surgical-timer` (password `change-me-123`) and open
    `http://192.168.4.1`.
-3. Change the passwords, then open **Clock & Colors** to set the clock,
-   calendar, time zone and colours.
+3. Sign in with user `admin` and password `12345678`. The panel then asks for
+   a new password; nothing else works until you set one. (Factory reset brings
+   the default password back.)
+4. Change the access point password (Device page), then open **Clock & Colors**
+   to set the clock, calendar, time zone and colours.
 
 ## Web panel preview (no hardware)
 
 Open `preview/preview.html` in a browser, edit the files in `data/` and reload.
 `preview/preview-standalone.html` is the same panel in one file. Sample values
 are in `preview/mock.js`; saved settings and actions appear in the browser
-console. After changing `index.html`, or to refresh the standalone file, run
+console. Sign-in is simulated: the toolbar buttons **Login** (password shown on
+the sign-in screen) and **First use** (default password, forced change) behave
+like the device, including wrong-password errors and the lockout after five
+failures. After changing `index.html`, or to refresh the standalone file, run
 `python preview/make_preview.py`. The preview does not run firmware.
 
 ## Additional web API
