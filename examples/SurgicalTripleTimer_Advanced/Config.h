@@ -35,6 +35,10 @@ static const uint8_t RTC_ADDRESS  = 0x68;
 static const uint8_t TFT_ROTATION = 1;          // landscape
 static const uint8_t TIMER_COUNT  = 3;
 
+#ifndef OLED_HIDE_ZEROS
+#define OLED_HIDE_ZEROS 1   // OLED is monochrome: 1 = leading zeros are not drawn, 0 = drawn as before
+#endif
+
 // ---- behaviour -------------------------------------------------------------
 static const uint32_t RESTORE_MAX_GAP_SEC = 12UL * 3600UL;  // longer power-off: restore paused
 static const uint32_t INFO_SCREEN_MS      = 6000;           // IP screen when all timers are idle

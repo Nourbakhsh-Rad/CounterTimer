@@ -23,7 +23,8 @@
     clearInterval(ticker);
     ticker = setInterval(() => {
       if (!el.isConnected) { clearInterval(ticker); return; }
-      el.querySelectorAll('[data-clock]').forEach((n) => { n.textContent = clockText(Number(n.dataset.clock)); });
+      const dims = (S.status && S.status.surgical && S.status.surgical.look.dim) || [];
+      el.querySelectorAll('[data-clock]').forEach((n) => { const i = Number(n.dataset.clock); n.innerHTML = dimHtml(clockText(i), dims[i] || '#4E5B66'); });
     }, 250);
   }
 

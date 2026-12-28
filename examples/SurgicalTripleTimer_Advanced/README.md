@@ -18,7 +18,12 @@ This is an example application, not a certified medical device.
   (defaults: `pool.ntp.org`, `time.nist.gov`, every 60 minutes). A server can be
   a host name or an IPv4 address (for example an NTP server on your LAN). The page shows
   when the last sync happened and has a Sync now button.
-- Title and value colour per timer, date and time colour (TFT and web panel).
+- Title, value and inactive colour per timer, date and time colour (TFT and web
+  panel). Inactive text is the leading zeros of the timer value and the idle
+  state label: `00:00:12` shows `00:00:` dim and `12` normal. `DimLeadingZeros.h`
+  holds the rules, `data/dimzeros.js` is the same for the web panel.
+- The monochrome OLED does not draw the leading zeros (the digits keep their
+  place). `#define OLED_HIDE_ZEROS 0` in `Config.h` draws them again.
 - Timers are independent of the clock.
 - Keypad, buzzer, LEDs and displays run in their own task. A slow web client
   or a Wi-Fi retry cannot delay them.
@@ -142,6 +147,19 @@ the sign-in screen) and **First use** (default password, forced change) behave
 like the device, including wrong-password errors and the lockout after five
 failures. After changing `index.html`, or to refresh the standalone file, run
 `python preview/make_preview.py`. The preview does not run firmware.
+
+## Troubleshooting
+
+- **The web page stays on the loading symbol.** After 12 seconds it says so, and
+  a script error is shown on the same screen. Upload the `data` folder to
+  LittleFS again (the page files must come from the same version as the
+  firmware) and reload the page.
+- **No access point.** The serial monitor (115200 baud) shows `[boot]` steps and
+  `[net]` lines, including an error if the access point password is shorter than
+  8 characters. Send `i` for the current network and clock state.
+- **Resets while Wi-Fi starts.** The serial monitor shows `Brownout detector`.
+  Check the 5 V supply: Wi-Fi, the TFT backlight and the LEDs together need
+  a supply that can deliver short current peaks.
 
 ## Additional web API
 

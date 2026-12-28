@@ -243,6 +243,19 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
 
 </style>
 <script>
+  /* The loading screen must never fail silently: show script errors, and say so when the device does not answer. */
+  (function () {
+    function note(msg) {
+      var b = document.getElementById('boot');
+      if (!b) return;
+      var n = b.querySelector('.bootNote');
+      if (!n) { n = document.createElement('div'); n.className = 'bootNote'; n.style.cssText = 'position:absolute;left:12px;right:12px;bottom:24px;text-align:center;font:13px sans-serif;color:#b00020'; b.appendChild(n); }
+      n.textContent = msg;
+    }
+    window.addEventListener('error', function (e) { note('Script error: ' + (e.message || 'unknown') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { note('Error: ' + ((e.reason && e.reason.message) || e.reason || 'unknown')); });
+    setTimeout(function () { note('Still loading. The device is not answering; reload the page.'); }, 12000);
+  })();
   /* Apply the saved theme before first paint (no light/dark flash). */
   (function () {
     var t = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -338,7 +351,7 @@ footer { display: flex; align-items: center; overflow: hidden; background: var(-
   const alerts = [60, 10, 30];
   const timers = [{ state: 'run', base: 754000, at: Date.now() }, { state: 'pause', base: 95000, at: 0 }, { state: 'idle', base: 0, at: 0 }];
   const events = [['up 0:12:40', 'B PAUSE 00:01:35 (keypad)'], ['up 0:00:04', 'System ready']];
-  const look = { jalali: 0, tz: '<+0330>-3:30', ntp: { enabled: true, server1: 'pool.ntp.org', server2: 'time.nist.gov', minutes: 60 }, title: ['#00E5FF', '#FFD600', '#FF80AB'], value: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], date: '#B0BEC5', time: '#69F0AE' };
+  const look = { jalali: 0, tz: '<+0330>-3:30', ntp: { enabled: true, server1: 'pool.ntp.org', server2: 'time.nist.gov', minutes: 60 }, title: ['#00E5FF', '#FFD600', '#FF80AB'], value: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], date: '#B0BEC5', dim: ['#4E5B66', '#6B5B2E', '#6B4A55'], time: '#69F0AE' };
   let offset = 0;   // ms added to the browser clock by "Set clock"
   let source = 'RTC';
 
@@ -712,16 +725,23 @@ async function apiHandle(res, quiet401) {
   return body.data;
 }
 
+// A request that gets no answer fails after 15 s, so the page never waits silently.
+function fetchTimed(path, opts) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
+  return fetch(path, Object.assign({ signal: ctl.signal }, opts)).finally(() => clearTimeout(t));
+}
+
 const api = {
   async get(path, quiet401) {
     let res;
-    try { res = await fetch(path, { headers: reqHeaders() }); } catch (e) { throw { message: STR.unreachable }; }
+    try { res = await fetchTimed(path, { headers: reqHeaders() }); } catch (e) { throw { message: STR.unreachable }; }
     return apiHandle(res, quiet401);
   },
   async post(path, body, quiet401) {
     let res;
     try {
-      res = await fetch(path, { method: 'POST', headers: reqHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) });
+      res = await fetchTimed(path, { method: 'POST', headers: reqHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) });
     } catch (e) { throw { message: STR.unreachable }; }
     return apiHandle(res, quiet401);
   },
@@ -1071,7 +1091,7 @@ function showLogin(msg) {
   stopPolling();
   hideBoot();
   hidePasswords();
-  $('#pw-screen').classList.add('hidden');
+  if ($('#pw-screen')) $('#pw-screen').classList.add('hidden');
   authToken = null;
   hideBanner();
   $('#appRoot').classList.add('hidden');
@@ -1083,7 +1103,7 @@ function showLogin(msg) {
 }
 function showApp() {
   hideBoot();
-  $('#pw-screen').classList.add('hidden');
+  if ($('#pw-screen')) $('#pw-screen').classList.add('hidden');
   const net = NAV.find((n) => n.id === 'network');
   if (net && !(S.dev && S.dev.hasEthernet)) { net.tabs = [['wifi', 'Wi-Fi']]; S.tab.network = 'wifi'; }
   $('#login-screen').classList.add('hidden');
@@ -1116,6 +1136,7 @@ function showPasswordChange() {
   hideBanner();
   $('#appRoot').classList.add('hidden');
   $('#login-screen').classList.add('hidden');
+  if (!$('#pw-screen')) { showLogin('The page files are out of date. Upload the data folder again.'); return; }
   $('#pw-screen').classList.remove('hidden');
   $('#pw-new').value = '';
   $('#pw-new2').value = '';
@@ -1143,8 +1164,8 @@ async function doLogout() {
 // ---------- Wiring ----------
 
 $('#login-btn').onclick = doLogin;
-$('#pw-btn').onclick = doPasswordChange;
-$('#pw-new2').addEventListener('keydown', (e) => { if (e.key === 'Enter') doPasswordChange(); });
+if ($('#pw-btn')) $('#pw-btn').onclick = doPasswordChange;
+if ($('#pw-new2')) $('#pw-new2').addEventListener('keydown', (e) => { if (e.key === 'Enter') doPasswordChange(); });
 $('#login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
 document.querySelectorAll('.action').forEach((x) => { x.onclick = () => { const a = x.dataset.action; closeMenu(); a === 'logout' ? doLogout() : confirmAction(a); }; });
 $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
@@ -1164,7 +1185,7 @@ document.addEventListener('DOMContentLoaded', async function init() {
 });
 
 // The sign-in screens are outside the field renderer, so they reset the reveal state here.
-function hidePasswords() { ['login-pass', 'pw-new', 'pw-new2'].forEach((id) => { $('#' + id).type = 'password'; }); }
+function hidePasswords() { ['login-pass', 'pw-new', 'pw-new2'].forEach((id) => { const el = $('#' + id); if (el) el.type = 'password'; }); }
 
 </script>
 <script>
@@ -1451,6 +1472,31 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
 
 </script>
 <script>
+/* Same rules as DimLeadingZeros.h: leading zeros and the separators between
+   them are "dim", the rest is normal. The last digit is always normal. */
+'use strict';
+
+function dimStart(s) {
+  let last = -1;
+  for (let i = s.length - 1; i >= 0; i--) if (s[i] >= '0' && s[i] <= '9') { last = i; break; }
+  if (last < 0) return s.length;
+  for (let i = 0; i < last; i++) {
+    const c = s[i];
+    if (c >= '1' && c <= '9') return i;
+    if (c === '0' && (s[i + 1] === '.' || s[i + 1] === ',')) return i;
+  }
+  return last;
+}
+
+/* HTML for a timer value. `dimColor` is "#rrggbb". */
+function dimHtml(text, dimColor) {
+  const k = dimStart(text);
+  const d = text.slice(0, k), n = text.slice(k);
+  return (d ? `<span style="color:${esc(dimColor)}">${esc(d)}</span>` : '') + esc(n);
+}
+
+</script>
+<script>
 /* Live page of the surgical triple timer: clocks, commands and event log. */
 'use strict';
 
@@ -1476,7 +1522,8 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
     clearInterval(ticker);
     ticker = setInterval(() => {
       if (!el.isConnected) { clearInterval(ticker); return; }
-      el.querySelectorAll('[data-clock]').forEach((n) => { n.textContent = clockText(Number(n.dataset.clock)); });
+      const dims = (S.status && S.status.surgical && S.status.surgical.look.dim) || [];
+      el.querySelectorAll('[data-clock]').forEach((n) => { const i = Number(n.dataset.clock); n.innerHTML = dimHtml(clockText(i), dims[i] || '#4E5B66'); });
     }, 250);
   }
 
@@ -1619,7 +1666,7 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
   function drawScreen(g) {
     const rows = g.timers.map((t, i) => `<div style="margin-top:.5rem">
       <div style="color:${esc($('#ckT' + i).value)};font-size:1rem">${esc(t.name)}</div>
-      <div style="color:${esc($('#ckV' + i).value)};font-size:2rem;line-height:1.1">${esc(t.text)}</div></div>`).join('');
+      <div style="color:${esc($('#ckV' + i).value)};font-size:2rem;line-height:1.1">${dimHtml(t.text, $('#ckD' + i).value)}</div></div>`).join('');
     $('#ckScreen').innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:.3rem">
       <span style="color:${esc($('#ckDate').value)}">${esc(dateText(g.clock, Number($('#ckCal').value)))}</span>
       <span style="color:${esc($('#ckTime').value)}">${esc(g.clock.time)}</span></div>${rows}`;
@@ -1657,7 +1704,7 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
         <p class="note">NTP works only while the device is connected to a router with internet. The DS3231 keeps the time in between.</p>
         <div class="buttons"><button class="btn" id="ckNtpSync">Sync now</button></div></div>
       ${g.timers.map((t, i) => `<div class="form"><div class="formHead"><h3>Timer ${esc(t.label)} colors</h3></div>
-        ${color('ckT' + i, 'Title', L.title[i])}${color('ckV' + i, 'Value', L.value[i])}</div>`).join('')}
+        ${color('ckT' + i, 'Title', L.title[i])}${color('ckV' + i, 'Value', L.value[i])}${color('ckD' + i, 'Inactive (leading zeros)', L.dim[i])}</div>`).join('')}
       <div class="form"><div class="formHead"><h3>Date and time colors</h3></div>
         ${color('ckDate', 'Date', L.date)}${color('ckTime', 'Time', L.time)}
         <p class="note">Colors apply to the TFT and this panel. The OLED is monochrome. The TFT background is black.</p></div>
@@ -1690,7 +1737,7 @@ Panel.addPage({ id: 'about', title: 'About', icon: 'ⓘ',
     const save = () => send('look', {
       jalali: Number($('#ckCal').value), tz: $('#ckTz').value.trim(),
       title: g.timers.map((t, i) => $('#ckT' + i).value), value: g.timers.map((t, i) => $('#ckV' + i).value),
-      date: $('#ckDate').value, time: $('#ckTime').value,
+      date: $('#ckDate').value, time: $('#ckTime').value, dim: g.timers.map((t, i) => $('#ckD' + i).value),
       ntp: { enabled: $('#ckNtpOn').value === '1', server1: $('#ckNtp1').value.trim(), server2: $('#ckNtp2').value.trim(), minutes: Number($('#ckNtpMin').value) },
     }, 'Saved.');
   }

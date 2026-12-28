@@ -31,9 +31,18 @@ static void apStart() {
   if (s_apOn) return;
   s_apLastStation = now;
   WiFi.mode(staConfigured() ? WIFI_AP_STA : WIFI_AP);
-  WiFi.softAP(s_cfg.host.c_str(), s_cfg.apPass.c_str());     // 192.168.4.1
+  const bool ok = WiFi.softAP(s_cfg.host.c_str(), s_cfg.apPass.c_str());     // 192.168.4.1
+  if (!ok) {
+    Serial.printf("[net] access point FAILED to start (password must have 8-63 characters, now %u)\n", (unsigned)s_cfg.apPass.length());
+    return;
+  }
   s_apOn = true;
   s_changes++;
+  if (s_cfg.apMinutes > 0) {
+    Serial.printf("[net] access point on: \"%s\", IP %s, off after %u min\n", s_cfg.host.c_str(), WiFi.softAPIP().toString().c_str(), (unsigned)s_cfg.apMinutes);
+  } else {
+    Serial.printf("[net] access point on: \"%s\", IP %s, always on\n", s_cfg.host.c_str(), WiFi.softAPIP().toString().c_str());
+  }
 }
 
 static void apStop() {
@@ -41,6 +50,7 @@ static void apStop() {
   WiFi.mode(staConfigured() ? WIFI_STA : WIFI_OFF);
   s_apOn = false;
   s_changes++;
+  Serial.println("[net] access point off (time is up, no phone connected)");
 }
 
 void netBegin(const NetSettings& settings) {
@@ -74,6 +84,7 @@ static void staStep(uint32_t now) {
       s_sta = STA_IDLE;
       s_backoff = BACKOFF_FIRST_MS;
       s_changes++;
+      Serial.printf("[net] router connected: \"%s\", IP %s, signal %d dBm\n", s_cfg.ssid.c_str(), WiFi.localIP().toString().c_str(), (int)WiFi.RSSI());
       if (s_onUp) s_onUp();
     }
     return;
@@ -83,18 +94,25 @@ static void staStep(uint32_t now) {
     s_sta = STA_IDLE;
     s_nextTry = now + 5000;
     s_changes++;
+    Serial.println("[net] router connection lost, retrying");
   }
   if (s_sta == STA_TRYING) {
     if (now - s_tryStart > TRY_TIMEOUT_MS || st == WL_CONNECT_FAILED) {
       WiFi.disconnect(false, false);      // stop scanning for the router
       s_sta = STA_IDLE;
       s_nextTry = now + s_backoff;
+      Serial.printf("[net] router \"%s\" not reachable, next try in %lu s\n", s_cfg.ssid.c_str(), (unsigned long)(s_backoff / 1000));
       s_backoff = min(s_backoff * 2, BACKOFF_MAX_MS);
     }
     return;
   }
-  if (s_apOn && WiFi.softAPgetStationNum() > 0) return;   // a phone is configuring
+  if (s_apOn && WiFi.softAPgetStationNum() > 0) {         // a phone is configuring
+    static bool said = false;
+    if (!said && (int32_t)(now - s_nextTry) >= 0) { said = true; Serial.println("[net] phone connected to the access point: router attempts wait"); }
+    return;
+  }
   if ((int32_t)(now - s_nextTry) >= 0) {
+    Serial.printf("[net] connecting to router \"%s\"\n", s_cfg.ssid.c_str());
     WiFi.begin(s_cfg.ssid.c_str(), s_cfg.pass.c_str());
     s_sta = STA_TRYING;
     s_tryStart = now;

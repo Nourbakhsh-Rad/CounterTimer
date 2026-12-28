@@ -8,6 +8,19 @@
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <script>
+  /* The loading screen must never fail silently: show script errors, and say so when the device does not answer. */
+  (function () {
+    function note(msg) {
+      var b = document.getElementById('boot');
+      if (!b) return;
+      var n = b.querySelector('.bootNote');
+      if (!n) { n = document.createElement('div'); n.className = 'bootNote'; n.style.cssText = 'position:absolute;left:12px;right:12px;bottom:24px;text-align:center;font:13px sans-serif;color:#b00020'; b.appendChild(n); }
+      n.textContent = msg;
+    }
+    window.addEventListener('error', function (e) { note('Script error: ' + (e.message || 'unknown') + (e.filename ? ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')' : '')); });
+    window.addEventListener('unhandledrejection', function (e) { note('Error: ' + ((e.reason && e.reason.message) || e.reason || 'unknown')); });
+    setTimeout(function () { note('Still loading. The device is not answering; reload the page.'); }, 12000);
+  })();
   /* Apply the saved theme before first paint (no light/dark flash). */
   (function () {
     var t = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -98,6 +111,7 @@
 <script src="qr.js"></script>
 <script src="panel-core.js"></script>
 <script src="panel-pages.js"></script>
+<script src="dimzeros.js"></script>
 <script src="surgical.js"></script>
 <script src="clockpage.js"></script>
 <script src="app.js"></script>

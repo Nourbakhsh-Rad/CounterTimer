@@ -5,7 +5,7 @@
   const alerts = [60, 10, 30];
   const timers = [{ state: 'run', base: 754000, at: Date.now() }, { state: 'pause', base: 95000, at: 0 }, { state: 'idle', base: 0, at: 0 }];
   const events = [['up 0:12:40', 'B PAUSE 00:01:35 (keypad)'], ['up 0:00:04', 'System ready']];
-  const look = { jalali: 0, tz: '<+0330>-3:30', ntp: { enabled: true, server1: 'pool.ntp.org', server2: 'time.nist.gov', minutes: 60 }, title: ['#00E5FF', '#FFD600', '#FF80AB'], value: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], date: '#B0BEC5', time: '#69F0AE' };
+  const look = { jalali: 0, tz: '<+0330>-3:30', ntp: { enabled: true, server1: 'pool.ntp.org', server2: 'time.nist.gov', minutes: 60 }, title: ['#00E5FF', '#FFD600', '#FF80AB'], value: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], date: '#B0BEC5', dim: ['#4E5B66', '#6B5B2E', '#6B4A55'], time: '#69F0AE' };
   let offset = 0;   // ms added to the browser clock by "Set clock"
   let source = 'RTC';
 

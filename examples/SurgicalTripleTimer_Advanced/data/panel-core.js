@@ -50,16 +50,23 @@ async function apiHandle(res, quiet401) {
   return body.data;
 }
 
+// A request that gets no answer fails after 15 s, so the page never waits silently.
+function fetchTimed(path, opts) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
+  return fetch(path, Object.assign({ signal: ctl.signal }, opts)).finally(() => clearTimeout(t));
+}
+
 const api = {
   async get(path, quiet401) {
     let res;
-    try { res = await fetch(path, { headers: reqHeaders() }); } catch (e) { throw { message: STR.unreachable }; }
+    try { res = await fetchTimed(path, { headers: reqHeaders() }); } catch (e) { throw { message: STR.unreachable }; }
     return apiHandle(res, quiet401);
   },
   async post(path, body, quiet401) {
     let res;
     try {
-      res = await fetch(path, { method: 'POST', headers: reqHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) });
+      res = await fetchTimed(path, { method: 'POST', headers: reqHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify(body || {}) });
     } catch (e) { throw { message: STR.unreachable }; }
     return apiHandle(res, quiet401);
   },
@@ -409,7 +416,7 @@ function showLogin(msg) {
   stopPolling();
   hideBoot();
   hidePasswords();
-  $('#pw-screen').classList.add('hidden');
+  if ($('#pw-screen')) $('#pw-screen').classList.add('hidden');
   authToken = null;
   hideBanner();
   $('#appRoot').classList.add('hidden');
@@ -421,7 +428,7 @@ function showLogin(msg) {
 }
 function showApp() {
   hideBoot();
-  $('#pw-screen').classList.add('hidden');
+  if ($('#pw-screen')) $('#pw-screen').classList.add('hidden');
   const net = NAV.find((n) => n.id === 'network');
   if (net && !(S.dev && S.dev.hasEthernet)) { net.tabs = [['wifi', 'Wi-Fi']]; S.tab.network = 'wifi'; }
   $('#login-screen').classList.add('hidden');
@@ -454,6 +461,7 @@ function showPasswordChange() {
   hideBanner();
   $('#appRoot').classList.add('hidden');
   $('#login-screen').classList.add('hidden');
+  if (!$('#pw-screen')) { showLogin('The page files are out of date. Upload the data folder again.'); return; }
   $('#pw-screen').classList.remove('hidden');
   $('#pw-new').value = '';
   $('#pw-new2').value = '';
@@ -481,8 +489,8 @@ async function doLogout() {
 // ---------- Wiring ----------
 
 $('#login-btn').onclick = doLogin;
-$('#pw-btn').onclick = doPasswordChange;
-$('#pw-new2').addEventListener('keydown', (e) => { if (e.key === 'Enter') doPasswordChange(); });
+if ($('#pw-btn')) $('#pw-btn').onclick = doPasswordChange;
+if ($('#pw-new2')) $('#pw-new2').addEventListener('keydown', (e) => { if (e.key === 'Enter') doPasswordChange(); });
 $('#login-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') doLogin(); });
 document.querySelectorAll('.action').forEach((x) => { x.onclick = () => { const a = x.dataset.action; closeMenu(); a === 'logout' ? doLogout() : confirmAction(a); }; });
 $('#theme').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; applyTheme(); };
@@ -502,4 +510,4 @@ document.addEventListener('DOMContentLoaded', async function init() {
 });
 
 // The sign-in screens are outside the field renderer, so they reset the reveal state here.
-function hidePasswords() { ['login-pass', 'pw-new', 'pw-new2'].forEach((id) => { $('#' + id).type = 'password'; }); }
+function hidePasswords() { ['login-pass', 'pw-new', 'pw-new2'].forEach((id) => { const el = $('#' + id); if (el) el.type = 'password'; }); }

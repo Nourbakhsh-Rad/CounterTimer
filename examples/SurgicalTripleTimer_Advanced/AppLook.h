@@ -20,6 +20,7 @@ struct NtpCfg {
 
 extern Look g_look;
 extern NtpCfg g_ntp;
+extern uint32_t g_dim[TIMER_COUNT];   // 0xRRGGBB of inactive text per timer (leading zeros, idle state)
 
 void lookLoad();
 void lookSave();

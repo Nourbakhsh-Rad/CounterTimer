@@ -466,8 +466,7 @@ static void buildInfo(ScreenModel& m) {
   if (n.apOn) {
     snprintf(m.infoLine[0], sizeof(m.infoLine[0]), "AP: %s", n.apSsid);
     if (n.apLimited) {
-      snprintf(m.infoLine[1], sizeof(m.infoLine[1]), "%s  off %lu:%02lu", n.apIp,
-               (unsigned long)(n.apLeftSec / 60), (unsigned long)(n.apLeftSec % 60));
+      snprintf(m.infoLine[1], sizeof(m.infoLine[1]), "%s (%lu min)", n.apIp, (unsigned long)((n.apLeftSec + 59) / 60));
     } else {
       strlcpy(m.infoLine[1], n.apIp, sizeof(m.infoLine[1]));
     }
@@ -521,8 +520,8 @@ static void persistTick() {
   persistUpdate(snap);
 }
 
-// Keypad, buzzer, LEDs and display. Higher priority than loop(), which waits
-// for web clients and Wi-Fi.
+// Keypad, buzzer, LEDs and display. Runs on the other core than loop(), which
+// serves the web panel, and with a higher priority.
 static void controlTask(void*) {
   static ScreenModel model;
   uint32_t lastDraw = 0;
@@ -669,6 +668,7 @@ static void onLookAction(JsonVariantConst d) {
     readColor(d["value"][i], g_look.value[i]);
   }
   readColor(d["date"], g_look.date);
+  for (uint8_t i = 0; i < TIMER_COUNT; i++) readColor(d["dim"][i], g_dim[i]);
   readColor(d["time"], g_look.time);
   g_look.jalali = (d["jalali"] | (int)g_look.jalali) ? 1 : 0;
   const char* tz = d["tz"] | "";
@@ -768,6 +768,8 @@ static void fillStatus(JsonObject status) {
   ntp["server1"] = (const char*)g_ntp.server1;
   ntp["server2"] = (const char*)g_ntp.server2;
   ntp["minutes"] = g_ntp.minutes;
+  JsonArray dims = look["dim"].to<JsonArray>();
+  for (uint8_t i = 0; i < TIMER_COUNT; i++) dims.add(hexColor(g_dim[i]));
   look["date"] = hexColor(g_look.date);
   look["time"] = hexColor(g_look.time);
 
@@ -868,7 +870,7 @@ static void checkBootButton() {
 // ------------------------------------------------------ serial commands ---
 
 static void printHelp() {
-  Serial.println("Serial commands: h = help, s = sound on/off, l = log, r = reset all");
+  Serial.println("Serial commands: h = help, s = sound on/off, l = log, r = reset all, i = network and clock info");
 }
 
 static void logStatus() {
@@ -879,12 +881,29 @@ static void logStatus() {
   }
 }
 
+static void printNetInfo() {
+  NetInfo n;
+  netInfo(n);
+  Serial.printf("[net] access point: %s", n.apOn ? "on" : "off");
+  if (n.apOn) Serial.printf(", \"%s\", IP %s%s", n.apSsid, n.apIp, n.apLimited ? "" : ", always on");
+  if (n.apLimited) Serial.printf(", %lu s left", (unsigned long)n.apLeftSec);
+  Serial.println();
+  if (!n.staConfigured) Serial.println("[net] router: not set");
+  else if (n.staUp) Serial.printf("[net] router: connected, IP %s\n", n.staIp);
+  else Serial.println("[net] router: not connected");
+  char date[12], now[10];
+  clockDateText(date, sizeof(date));
+  clockTimeText(now, sizeof(now));
+  Serial.printf("[clock] %s %s, source %s, DS3231 %s\n", date, now, clockSource(), clockHasRtc() ? "found" : "not found");
+}
+
 static void handleSerial() {
   while (Serial.available() > 0) {
     switch (Serial.read()) {
       case 'h': printHelp(); break;
       case 's': g_sound = !g_sound; Serial.println(g_sound ? "Sound ON" : "Sound OFF"); break;
       case 'l': logStatus(); break;
+      case 'i': printNetInfo(); break;
       case 'r': allReset(SRC_KEYPAD); break;
       default: break;
     }
@@ -907,7 +926,9 @@ void setup() {
   Wire.setClock(400000);
   lookLoad();
   clockBegin();
+  Serial.printf("[boot] clock: DS3231 %s, time %s\n", clockHasRtc() ? "found" : "not found", clockValid() ? "valid" : "not set");
   screenBegin();
+  Serial.printf("[boot] display: OLED %s, TFT %s\n", screenHasOled() ? "found" : "off", USE_TFT ? "on" : "off");
   screenMessage("SURGICAL", "TIMER x3", "", "Starting...");
 
   leds.begin(true);
@@ -948,7 +969,9 @@ void setup() {
   info.designerContact = "Sh.Nourbakhsh@gmail.com";
   // Not set yet: info.website (link on the logos) and info.contact (support e-mail on About).
   panel.setDefaultPassword("12345678");   // first sign-in must replace it
+  Serial.println("[boot] web panel: loading settings");
   panel.begin(info);
+  Serial.printf("[boot] web panel: settings loaded%s\n", panel.passwordChangePending() ? " (default password, change required at first sign-in)" : "");
 
   JsonDocument cfg;
   panel.getConfig(cfg);
@@ -986,15 +1009,20 @@ void setup() {
   // 5. Network, web server and the control task.
   const String host = cfg["device"]["name"].as<String>();
   netOnStaConnected(clockStartNtp);      // NTP needs the router, not the access point
+  Serial.println("[boot] network: starting");
   netBegin(netSettings(cfg, host));
   MDNS.begin(host.c_str());
   panel.startServer(host);
+  Serial.printf("[boot] web server started: http://%s.local\n", host.c_str());
 
   g_health = checkHealth();
   beep(50, 2, 100);
   printHelp();
   logEvent("System ready");
-  xTaskCreatePinnedToCore(controlTask, "control", 8192, nullptr, 3, nullptr, xPortGetCoreID());
+  Serial.println("[boot] ready");
+  // The web server runs in loop() on this core; keys and display go to the other one.
+  const BaseType_t core = ESP.getChipCores() > 1 ? (xPortGetCoreID() == 0 ? 1 : 0) : 0;
+  xTaskCreatePinnedToCore(controlTask, "control", 8192, nullptr, 3, nullptr, core);
 }
 
 void loop() {

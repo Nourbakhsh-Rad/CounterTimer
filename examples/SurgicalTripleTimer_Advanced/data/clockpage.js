@@ -24,7 +24,7 @@
   function drawScreen(g) {
     const rows = g.timers.map((t, i) => `<div style="margin-top:.5rem">
       <div style="color:${esc($('#ckT' + i).value)};font-size:1rem">${esc(t.name)}</div>
-      <div style="color:${esc($('#ckV' + i).value)};font-size:2rem;line-height:1.1">${esc(t.text)}</div></div>`).join('');
+      <div style="color:${esc($('#ckV' + i).value)};font-size:2rem;line-height:1.1">${dimHtml(t.text, $('#ckD' + i).value)}</div></div>`).join('');
     $('#ckScreen').innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #444;padding-bottom:.3rem">
       <span style="color:${esc($('#ckDate').value)}">${esc(dateText(g.clock, Number($('#ckCal').value)))}</span>
       <span style="color:${esc($('#ckTime').value)}">${esc(g.clock.time)}</span></div>${rows}`;
@@ -62,7 +62,7 @@
         <p class="note">NTP works only while the device is connected to a router with internet. The DS3231 keeps the time in between.</p>
         <div class="buttons"><button class="btn" id="ckNtpSync">Sync now</button></div></div>
       ${g.timers.map((t, i) => `<div class="form"><div class="formHead"><h3>Timer ${esc(t.label)} colors</h3></div>
-        ${color('ckT' + i, 'Title', L.title[i])}${color('ckV' + i, 'Value', L.value[i])}</div>`).join('')}
+        ${color('ckT' + i, 'Title', L.title[i])}${color('ckV' + i, 'Value', L.value[i])}${color('ckD' + i, 'Inactive (leading zeros)', L.dim[i])}</div>`).join('')}
       <div class="form"><div class="formHead"><h3>Date and time colors</h3></div>
         ${color('ckDate', 'Date', L.date)}${color('ckTime', 'Time', L.time)}
         <p class="note">Colors apply to the TFT and this panel. The OLED is monochrome. The TFT background is black.</p></div>
@@ -95,7 +95,7 @@
     const save = () => send('look', {
       jalali: Number($('#ckCal').value), tz: $('#ckTz').value.trim(),
       title: g.timers.map((t, i) => $('#ckT' + i).value), value: g.timers.map((t, i) => $('#ckV' + i).value),
-      date: $('#ckDate').value, time: $('#ckTime').value,
+      date: $('#ckDate').value, time: $('#ckTime').value, dim: g.timers.map((t, i) => $('#ckD' + i).value),
       ntp: { enabled: $('#ckNtpOn').value === '1', server1: $('#ckNtp1').value.trim(), server2: $('#ckNtp2').value.trim(), minutes: Number($('#ckNtpMin').value) },
     }, 'Saved.');
   }
